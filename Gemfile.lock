@@ -1,8 +1,8 @@
 GIT
   remote: https://github.com/rurema/bitclust.git
-  revision: cd61b42d09bbd6fb61126ffbf7630dc518911897
+  revision: 681cd4b69dd47cd4a157bc05279be48e589c3c0a
   specs:
-    bitclust-core (1.9.0)
+    bitclust-core (1.9.1)
       drb
       json
       nkf
@@ -11,10 +11,10 @@ GIT
       rbs (>= 3.10)
       rouge
       webrick
-    bitclust-dev (1.9.0)
-      bitclust-core (= 1.9.0)
-    refe2 (1.9.0)
-      bitclust-core (= 1.9.0)
+    bitclust-dev (1.9.1)
+      bitclust-core (= 1.9.1)
+    refe2 (1.9.1)
+      bitclust-core (= 1.9.1)
 
 GEM
   remote: https://rubygems.org/
