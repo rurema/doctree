@@ -61,13 +61,28 @@ package.extract_files('out') # out/lib/example.rb に展開します
 
 - **SEE** [m:Gem::Package#verify]
 
+#%since 4.1
+### def Gem::Package.build(spec, skip_validation = false, strict_validation = false, file_name = nil, content_addressable: false) -> String
+{: since="2.0.0"}
+#%else
 ### def Gem::Package.build(spec, skip_validation = false, strict_validation = false, file_name = nil) -> String
 {: since="2.0.0"}
+#%end
 
 `spec` から `.gem` ファイルを作り、作ったファイルの名前を返します。
 
 ファイルはカレントディレクトリに作られ、`Successfully built RubyGem` から始まるメッセージを出力します。
 ファイル名は `file_name` を指定した場合はそれに、そうでない場合は [m:Gem::Specification#file_name] になります。
+#%since 4.1
+`content_addressable` に真を指定した場合は、ファイル名は `.gem` ファイルの内容の SHA-256 ダイジェストの先頭 8 文字を使った `名前-バージョン-ダイジェスト.gem`(例: `example-1.0-01234567.gem`)になります。
+
+content-addressable な `.gem` ファイルを作るには、`spec` が次の条件を満たす必要があります。
+
+* [m:Gem::Specification#platform] が [m:Gem::Platform::RUBY] 以外のプラットフォームである。
+* [m:Gem::Specification#required_ruby_version] が `~> X.Y.0` の形式の単一の条件で、単一の Ruby の ABI を表している。
+
+また、content-addressable な gem をインストールできるのは RubyGems 4.1 以降なので、`spec` の [m:Gem::Specification#required_rubygems_version] は `>= 4.1.0.a` を満たす条件に書き換えられます。
+#%end
 
 - **param** `spec` -- `.gem` ファイルに書き込む [c:Gem::Specification] を指定します。
 
@@ -76,10 +91,25 @@ package.extract_files('out') # out/lib/example.rb に展開します
 - **param** `strict_validation` -- 真を指定すると、警告も検証エラーとして扱います。
 
 - **param** `file_name` -- 作る `.gem` ファイルの名前を指定します。
+#%since 4.1
+`content_addressable` と同時には指定できません。
+
+- **param** `content_addressable` -- 真を指定すると、内容から求めたダイジェストを名前に含む content-addressable な `.gem` ファイルを作ります。デフォルトは偽です。
+#%end
 
 - **raise** `ArgumentError` -- `skip_validation` と `strict_validation` がともに真の場合に発生します。
+#%since 4.1
 
+- **raise** `ArgumentError` -- `content_addressable` が真のときに、`file_name` を同時に指定した場合に発生します。
+
+- **raise** `ArgumentError` -- `content_addressable` が真のときに、`spec` が上記の条件を満たさない場合、または `required_rubygems_version` が `>= 4.1.0.a` を除外する条件になっている場合に発生します。
+#%end
+
+#%since 4.1
+- **SEE** [m:Gem::Package#build], [m:Gem::Package#build_content_addressable_file]
+#%else
 - **SEE** [m:Gem::Package#build]
+#%end
 
 ### def Gem::Package.raw_spec(path, security_policy = nil) -> [Gem::Specification, String]
 {: since="2.7.0"}
@@ -109,6 +139,24 @@ YAML 文字列は `--- !ruby/object:Gem::Specification` で始まります。
 
 - **SEE** [m:Gem::Package.build]
 
+#%since 4.1
+### def build_content_addressable_file(skip_validation = false, strict_validation = false) -> String
+
+[m:Gem::Package#spec=] で設定した仕様から、内容のダイジェストを名前に含む content-addressable な `.gem` ファイルを書き出し、書き出したファイルの名前を返します。
+
+ファイルはカレントディレクトリに `名前-バージョン-ダイジェスト.gem`(例: `example-1.0-01234567.gem`)の名前で作られます。
+Ruby の ABI は [m:Gem::Specification#required_ruby_version] から決まり、[m:Gem::Specification#required_rubygems_version] は `>= 4.1.0.a` を満たす条件に書き換えられます。
+書き出したファイル名・プラットフォーム・Ruby の ABI を標準出力に表示します。
+
+- **param** `skip_validation` -- 真を指定すると [m:Gem::Specification#validate] を実行しません。
+
+- **param** `strict_validation` -- 真を指定すると、警告も検証エラーとして扱います。
+
+- **raise** `ArgumentError` -- 仕様のプラットフォームが未設定か [m:Gem::Platform::RUBY] の場合、`required_ruby_version` が単一の Ruby の ABI を表していない場合、または `required_rubygems_version` が `>= 4.1.0.a` を除外する条件になっている場合に発生します。
+
+- **SEE** [m:Gem::Package.build], [m:Gem::Package#content_address]
+
+#%end
 ### def checksums -> {String => {String => String}}
 {: since="2.0.0"}
 
@@ -119,6 +167,18 @@ YAML 文字列は `--- !ruby/object:Gem::Specification` で始まります。
 
 - **SEE** [m:Gem::Package#verify]
 
+#%since 4.1
+### def content_address -> String | nil
+
+`.gem` ファイルの名前が主張する content address を、ファイルの内容の SHA-256 ダイジェストと照合したうえで返します。
+
+ファイル名が content address を主張していない場合(`名前-バージョン-プラットフォーム.gem` の形など)や、仕様が content-addressable な gem の条件を満たさない場合、`.gem` ファイルのパスが分からない場合は nil を返します。
+
+- **raise** `Gem::InstallError` -- ファイル名の content address が、ファイルの内容のダイジェストと一致しない場合に発生します。
+
+- **SEE** [m:Gem::Package#build_content_addressable_file], [m:Gem::Specification#content_address]
+
+#%end
 ### def contents -> [String]
 {: since="2.0.0"}
 
