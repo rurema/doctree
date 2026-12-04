@@ -620,6 +620,26 @@ p spec.conflicts   # => {}
 
 - **SEE** [m:Gem::Specification#has_conflicts?]
 
+#%since 4.1
+### def content_address -> String | nil
+
+この gem の content address(gem ファイルの内容の SHA-256 ダイジェストの先頭部分)を返します。
+
+content-addressable な gem では、ファイル名やインストール先の名前でプラットフォームの代わりに使われます(例: `example-1.0-78be552b` の `78be552b`)。
+content-addressable でない gem では nil を返します。
+content address は小文字の 16 進数 8 文字以上 64 文字以下の文字列です。
+
+- **SEE** [m:Gem::Specification#content_address=], [m:Gem::Package.build]
+
+### def content_address=(address)
+
+この gem の content address を設定します。
+
+- **param** `address` -- content address を小文字の 16 進数の文字列で指定します。content-addressable でない gem では nil を指定します。
+
+- **SEE** [m:Gem::Specification#content_address]
+
+#%end
 ### def dependent_specs -> [Gem::Specification]
 {: since="1.9.3"}
 
@@ -801,6 +821,17 @@ p spec.name_tuple.class   # => Gem::NameTuple
 
 - **SEE** [m:Gem::Specification#doc_dir]
 
+#%since 4.1
+### def ruby_abi -> String | nil
+
+この gem が対象とする Ruby の ABI を、[m:Gem::Specification#required_ruby_version] から求めて `"X.Y"` 形式の文字列で返します。
+
+`required_ruby_version` が `~> X.Y.0` の形式の単一の条件である場合だけ ABI を求められます。
+それ以外の場合は nil を返します。
+
+- **SEE** [m:Gem::Specification#required_ruby_version], [m:Gem?.ruby_abi]
+
+#%end
 ### def spec_dir -> String
 {: since="1.9.3"}
 
@@ -1074,8 +1105,27 @@ extend しているため、代わりに [m:Gem::Specification.each] などの
 
 - **param** `path` -- 探すファイルのパスを指定します。
 
+#%since 4.0
+- **SEE** [m:Gem::Specification.find_by_path], [m:Gem::Specification#activated?], [m:Gem::Specification.find_unloaded_by_path]
+#%else
 - **SEE** [m:Gem::Specification.find_by_path], [m:Gem::Specification#activated?]
+#%end
 
+#%since 4.0
+### def Gem::Specification.find_unloaded_by_path(path) -> Gem::Specification | nil
+{: since="4.0.2"}
+
+指定した `path` にマッチするファイルを含む仕様書のうち、同じ名前の gem がまだ読み込まれていないものの中からもっとも合致するものを返します。
+
+[m:Gem::Specification.find_inactive_by_path] は activate されていない仕様書から探しますが、このメソッドは [m:Gem?.loaded_specs] に同じ名前の gem がある仕様書を除きます。
+
+見つからなかった場合は nil を返します。
+
+- **param** `path` -- 探すファイルのパスを指定します。
+
+- **SEE** [m:Gem::Specification.find_inactive_by_path], [m:Gem::Specification.find_by_path]
+
+#%end
 ### def Gem::Specification.latest_spec_for(name) -> Gem::Specification | nil
 
 指定した `name` を持つ gem のうち、インストールされている最新の仕様書を返します。

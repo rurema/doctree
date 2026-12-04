@@ -472,6 +472,17 @@ Gem.find_files("rdoc/discover").each {|path| load path }
 
 #%end
 
+#%since 4.1
+### module_function def global_gem_cache_path -> String
+
+[m:Gem::ConfigFile#global_gem_cache] が真のときに、複数の Ruby で共有するグローバルキャッシュとして `.gem` ファイルを置くディレクトリのパスを返します。
+
+パスは、環境変数 `XDG_CACHE_HOME` があればその下の `gem/gems`、無ければ `~/.cache/gem/gems` です。
+
+- **SEE** [m:Gem::ConfigFile#global_gem_cache]
+
+#%end
+
 ### module_function def host -> String
 {: since="1.9.3"}
 ### module_function def host=(host)
@@ -709,6 +720,16 @@ RubyGems のプラグインをインストールするディレクトリのパ�
 
 - **SEE** [m:Gem?.pre_reset], [m:Gem?.post_reset]
 
+#%since 4.1
+### module_function def ruby_abi -> String
+
+実行中の Ruby の ABI を `"X.Y"` 形式(メジャーバージョンとマイナーバージョン)の文字列で返します。
+
+[m:Gem?.ruby_version] の最初の 2 つのセグメントを `.` でつないだものです。
+
+- **SEE** [m:Gem?.ruby_version], [m:Gem::Specification#ruby_abi]
+
+#%end
 ### module_function def ruby_api_version -> String
 {: since="2.1.0"}
 
@@ -802,6 +823,18 @@ RubyGems が既定で使う UI(ユーザーとの対話)オブジェクトを返
 
 - **param** `path` -- Gem の依存関係ファイルのパスです。省略した場合は環境変数 `RUBYGEMS_GEMDEPS` を使います。
 - **raise** `ArgumentError` -- `path` を明示的に指定したにもかかわらず、そのファイルが見つからなかった場合に発生します。
+
+#%since 4.1
+### module_function def use_psych? -> bool
+
+YAML の読み書きに Psych(C 拡張)を使う設定になっているかどうかを返します。
+
+環境変数 `RUBYGEMS_USE_PSYCH` が `true` の場合か、設定ファイルの `use_psych` が真の場合に真を返します。
+ただし、RubyGems が YAML を読み書きする準備をする(`Gem.load_yaml` を呼ぶ)までは、設定にかかわらず偽を返します。
+
+- **SEE** [m:Gem::ConfigFile#use_psych]
+
+#%end
 
 ## Constants
 

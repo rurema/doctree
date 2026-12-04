@@ -35,7 +35,7 @@ require:
 キーは rubygems.org の場合は `:rubygems`、それ以外の場合はホスト名のシンボルで、値は API キーです。
 認証情報ファイル([m:Gem::ConfigFile#credentials_path])が無いときは、設定ファイルから読み込んだハッシュをそのまま返します。
 #%since 4.1
-`credential_store` 設定で OS の認証情報ストアに保存したキーは含まれません。
+`credential_store` 設定で認証情報ストアに保存したキーは含まれません。
 #%end
 
 - **SEE** [m:Gem::ConfigFile#credentials_path], [m:Gem::ConfigFile#set_api_key]
@@ -133,6 +133,33 @@ Bundler の `cooldown` 設定も読み込まれ、この設定との長い方が
 - **param** `days` -- 日数を非負の整数で指定します。0 を指定すると待ちません。
 
 - **SEE** [m:Gem::ConfigFile#cooldown]
+
+#%end
+#%since 4.1
+### def credential_store -> bool | String
+
+API キーなどの認証情報を、平文の認証情報ファイルの代わりに認証情報ストアに保存し、そこから読み出すかどうかを返します。
+
+実験的な機能です。
+真の場合は、OS の標準の認証情報ストア(macOS の Keychain、Linux の Secret Service、Windows の Credential Manager)が使える環境でそれを使います。
+文字列の場合は、サードパーティの gem が登録した名前付きのバックエンド(例: `"1password"`)を使います。
+偽の場合は認証情報ファイルを使います。デフォルトは偽([m:Gem::ConfigFile::DEFAULT_CREDENTIAL_STORE])です。
+
+環境変数 `RUBYGEMS_CREDENTIAL_STORE` で初期値を指定でき、設定ファイルの `credential_store` キーがあればそちらが優先されます。
+環境変数と設定ファイルの値は、大文字小文字を区別せず `true`・`1`・`yes`・`on`・`t`・`y` のいずれかなら真に、`false`・`0`・`no`・`off`・`f`・`n` のいずれかなら偽に読み替えられます。
+空の値は無視され、それ以外の値はバックエンド名の文字列としてそのまま使われます。
+
+- **SEE** [m:Gem::ConfigFile#credential_store=], [m:Gem::ConfigFile#api_keys], [m:Gem::ConfigFile#rubygems_api_key], [m:Gem::ConfigFile#set_api_key]
+
+### def credential_store=(store)
+
+API キーなどの認証情報を、平文の認証情報ファイルの代わりに認証情報ストアに保存し、そこから読み出すかどうかを設定します。
+
+環境変数や設定ファイルの値と違って、`store` は読み替えられずにそのまま保存されます。
+
+- **param** `store` -- 真を指定すると OS の標準の認証情報ストアを使います。名前付きのバックエンドを使う場合はその名前を文字列で指定します。偽を指定すると認証情報ファイルを使います。
+
+- **SEE** [m:Gem::ConfigFile#credential_store]
 
 #%end
 ### def credentials_path -> String
@@ -270,7 +297,7 @@ rubygems.org の API キーを返します。
 
 未設定の場合は nil を返します。
 #%since 4.1
-`credential_store` 設定で OS の認証情報ストアに保存したキーがあれば、そちらを返します。
+`credential_store` 設定で認証情報ストアに保存したキーがあれば、そちらを返します。
 #%end
 
 - **SEE** [m:Gem::ConfigFile#rubygems_api_key=]
@@ -279,6 +306,10 @@ rubygems.org の API キーを返します。
 {: since="1.9.2"}
 
 rubygems.org の API キーを設定し、認証情報ファイルに書き込みます。
+#%since 4.1
+`credential_store` 設定が有効なときは、認証情報ファイルではなく認証情報ストアに保存します。
+ストアに保存できなかった場合は、警告を出力して認証情報ファイルに書き込みます。
+#%end
 
 - **param** `api_key` -- API キーを文字列で指定します。
 
@@ -291,7 +322,8 @@ rubygems.org の API キーを設定し、認証情報ファイルに書き込�
 
 認証情報ファイルは、パーミッション 0600 で作られます。
 #%since 4.1
-`credential_store` 設定が有効なときは、認証情報ファイルではなく OS の認証情報ストアに保存します。
+`credential_store` 設定が有効なときは、認証情報ファイルではなく認証情報ストアに保存します。
+ストアに保存できなかった場合は、警告を出力して認証情報ファイルに書き込みます。
 #%end
 
 - **param** `host` -- ホスト名をシンボルまたは文字列で指定します。
@@ -363,7 +395,7 @@ HTTPS 接続で使う OpenSSL の検証モードを返します。
 #%since 4.1
 認証情報ストアに保存されているキーも消します。
 
-- **return** -- 認証情報ストアのキーを消せたかどうかと、認証情報ファイルを消せたかどうかの 2 要素の配列を返します。
+- **return** -- 認証情報ストアのキーを消せたかどうかと、認証情報ファイルを消せたかどうかの 2 要素の配列を返します。認証情報ストアを使っていない場合や、使えない場合は、1 つ目の要素は真です。
 #%else
 - **return** -- 認証情報ファイルが無ければ偽を返します。あれば削除して、削除したファイルの数(1)を返します。
 #%end
@@ -459,6 +491,10 @@ YAML の読み書きに、RubyGems 内蔵の pure Ruby のシリアライザで�
 ### const DEFAULT_COOLDOWN -> 0
 
 [m:Gem::ConfigFile#cooldown] のデフォルト値です。
+
+### const DEFAULT_CREDENTIAL_STORE -> false
+
+[m:Gem::ConfigFile#credential_store] のデフォルト値です。
 
 ### const DEFAULT_GLOBAL_GEM_CACHE -> false
 

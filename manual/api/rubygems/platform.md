@@ -115,8 +115,22 @@ p result # => :matched
 
 ## Singleton Methods
 
+#%since 3.4
+### def Gem::Platform.local(refresh: false) -> Gem::Platform
+#%else
 ### def Gem::Platform.local -> Gem::Platform
-#%todo ???
+#%end
+
+現在の実行環境のプラットフォームを表す [c:Gem::Platform] を返します。
+
+実行中の Ruby のアーキテクチャ名から作り、一度作った結果は保持して次回以降も使い回します。
+#%since 3.4
+`refresh` に真を指定すると、保持している結果を使わずに作り直します。
+
+- **param** `refresh` -- 真を指定すると、保持している結果を捨てて作り直します。デフォルトは偽です。
+#%end
+
+- **SEE** [m:Gem?.platforms], [m:Gem::Platform::RUBY]
 
 #%until 4.0
 ### def Gem::Platform.match(platform) -> bool
