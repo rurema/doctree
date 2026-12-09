@@ -169,6 +169,10 @@ p Etc.systmpdir # => "/tmp"
 
 [man:uname(2)] で取得したシステム情報を [c:Hash] で返します。
 
+#%since 4.1
+Windows では、`:release` と `:version` が実際の Windows のバージョンになります。Ruby 4.0 までは、Windows 8.1 以降でも 6.2.9200 になっていました。また、arm64 の Windows では `:machine` が `"ARM64"` になります(Ruby 4.0 までは `"unknown"` でした)。
+#%end
+
 - **return** -- 少なくとも :sysname, :nodename, :release, :version, :machine の
         5 つのキーを持つ [c:Hash] を返します。
 
@@ -231,6 +235,10 @@ p Etc.confstr(Etc::CS_GNU_LIBPTHREAD_VERSION) # => "NPTL 2.18"
 ### module_function def nprocessors -> Integer
 
 有効な CPU コア数を返します。
+
+#%since 4.1
+Windows では、すべてのプロセッサグループの論理プロセッサ数を数えます。Ruby 4.0 までは、最大でも 64 を返していました。
+#%end
 
 ```ruby
 require 'etc'
