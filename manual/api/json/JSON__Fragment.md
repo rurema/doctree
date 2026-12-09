@@ -30,7 +30,11 @@ puts JSON.pretty_generate({"x" => cached, "y" => 2})
 require "json"
 
 p JSON.generate([JSON::Fragment.new('"é"'), "é"], ascii_only: true)      # => "[\"é\",\"\\u00e9\"]"
+#%since 4.1
+p JSON.generate([JSON::Fragment.new('"</script>"'), "</script>"], script_safe: true) # => "[\"</script>\",\"\\u003c/script>\"]"
+#%else
 p JSON.generate([JSON::Fragment.new('"a/b"'), "a/b"], script_safe: true) # => "[\"a/b\",\"a\\/b\"]"
+#%end
 p JSON.generate([JSON::Fragment.new("not json")])                        # => "[not json]"
 ```
 

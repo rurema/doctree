@@ -49,8 +49,13 @@ JSON 形式の文字列を生成するための設定を保持しておくため
   0 を指定すると深さのチェックを行いません。デフォルトは 100 です。
 #%since 3.3
 - **`:script_safe`**:
+#%since 4.1
+  真を指定すると、`<script`・`</script`・`<!--` の先頭の `<` を、大文字小文字を区別せずに `\u003c` にエスケープし、
+  HTML の `script` 要素に埋め込んでも安全な JSON 形式の文字列を生成します。デフォルトは偽です。
+#%else
   真を指定すると、`/` を `\/` に、U+2028・U+2029 を `\u2028`・`\u2029` にエスケープし、
   JavaScript に埋め込んでも安全な JSON 形式の文字列を生成します。デフォルトは偽です。
+#%end
 #%end
 #%until 4.1
 - **`:escape_slash`**:
@@ -721,6 +726,12 @@ JSON.generate([1..2], strict: true, as_json: ->(obj, is_key) { Object.new })    
 ### def escape_slash=(enable)
 #%end
 
+#%since 4.1
+生成する JSON 形式の文字列中の `<script`、`</script`、`<!--` の先頭の `<` をエスケープするかどうかを取得・設定します。
+真を指定すると、これらの先頭の `<` を、大文字小文字を区別せずに `\u003c` としてエスケープします。
+スラッシュ(`/`)や U+2028, U+2029 はエスケープしません。
+
+#%else
 生成する JSON 形式の文字列中のスラッシュ(`/`)をエスケープするかどうかを取得・設定します。
 真を指定すると、スラッシュを `\/` としてエスケープします。
 
@@ -730,6 +741,7 @@ Ruby 3.3 以降は、スラッシュに加えて U+2028, U+2029 もエスケー�
 名前になる前から使われている別名です。Ruby 4.1 で削除されます。
 
 #%end
+#%end
 
 - **param** `enable` -- 真を指定するとエスケープを有効にします。偽を指定すると無効にします。
 
@@ -738,7 +750,11 @@ require "json"
 
 state = JSON::State.new(script_safe: true)
 p state.script_safe?            # => true
+#%since 4.1
+p JSON.generate(["</script>"], state) # => "[\"\\u003c/script>\"]"
+#%else
 p JSON.generate(["a/b"], state) # => "[\"a\\/b\"]"
+#%end
 ```
 
 #%since 3.3
