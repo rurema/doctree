@@ -3197,19 +3197,12 @@ LOGINDISABLED を確認するかどうかは [m:Net::IMAP::Config#enforce_logind
 
 例外の生成時に指定されなかったときは nil を返します。
 
-#%since 4.1
-### def literal_size -> Integer | false | nil
-#%else
 ### def literal_size -> Integer | nil
-#%end
 
 リテラルを読む前に上限を超えると分かったときは、そのリテラルの大きさ(バイト数)を返します。
 
-#%since 4.1
-それ以外のときは nil か false を返します。
-#%else
 それ以外のときは nil を返します。
-#%end
+ただし、Ruby 4.0.6 以降に付属する net-imap 0.6.4 から 0.6.8 までは、不具合により nil ではなく false を返します。
 
 ### def max_response_size -> Integer | nil
 
