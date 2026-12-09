@@ -733,7 +733,11 @@ pp Socket.getifaddrs
 
 Happy Eyeballs Version 2([rfc:8305])を [m:TCPSocket.new] と [m:Socket.tcp] で既定で有効にするかどうかを取得・設定します。
 
+#%since 4.1
+`true` にすると、[m:TCPSocket.new] と [m:Socket.tcp] の両方で Happy Eyeballs Version 2 が有効になります。`false` にすると Ruby 3.3 以前の動作に戻ります。
+#%else
 `true` にすると、[m:TCPSocket.new] と [m:Socket.tcp] の両方で Happy Eyeballs Version 2 が有効になります(Windows では [m:TCPSocket.new] はこのアルゴリズムに対応していません)。`false` にすると Ruby 3.3 以前の動作に戻ります。
+#%end
 
 明示的に設定しなければ既定値は `true` です。
 
