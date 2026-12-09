@@ -219,19 +219,58 @@ p Dir.glob("/*")  # => ["/file1", "/file2]
 
 - **SEE** <http://opengroup.org/onlinepubs/007908799/xsh/chroot.html>
 
+#%since 4.1
+### def Dir.delete(path, parents: false, ignore_non_empty: false)    -> 0
+### def Dir.rmdir(path, parents: false, ignore_non_empty: false)     -> 0
+### def Dir.unlink(path, parents: false, ignore_non_empty: false)    -> 0
+#%else
 ### def Dir.delete(path)    -> 0
 ### def Dir.rmdir(path)     -> 0
 ### def Dir.unlink(path)    -> 0
+#%end
 
 ディレクトリを削除します。ディレクトリは空でなければいけません。ディレクトリの削除に成功すれば 0 を返します。
 
 - **param** `path` -- ディレクトリのパスを文字列で指定します。
 
+#%since 4.1
+- **param** `parents` -- true を指定すると、`path` を削除したあと、空の親ディレクトリも続けて削除します。
+
+- **param** `ignore_non_empty` -- true を指定すると、`path` や親ディレクトリが空でない場合に例外を発生させず、そこで削除を止めて 0 を返します。`:parents` を指定すると、`path` 自身は削除できなければ例外が発生しますが、親ディレクトリが空でない場合や存在しない場合は例外を発生させず、そこで削除を止めて 0 を返します。`:parents` は `parents` が true の場合にだけ意味があります。
+
+#%end
 - **raise** `Errno::EXXX` -- 失敗した場合に発生します。
+#%since 4.1
+- **raise** `ArgumentError` -- `parents` が true か false でない場合や、`ignore_non_empty` が true、false、`:parents` のいずれでもない場合に発生します。
+#%end
 
 ```ruby title="例"
 Dir.delete("/tmp/hoge-jbrYBh.tmp")
 ```
+
+#%since 4.1
+`parents` が true の場合、`path` を削除したあと、親ディレクトリを `path` に近いほうから順に削除します。
+`ignore_non_empty` を指定していなければ、空でない親ディレクトリに達したところで [c:Errno::ENOTEMPTY] が発生します。
+例外が発生しても、それまでに削除したディレクトリは削除されたままです。
+ファイルシステムのルートと、`./foo` のような相対パスの先頭の `.` は削除しません。
+
+```ruby title="例"
+Dir.mkdir("foo/bar/baz", parents: true)
+p Dir.rmdir("foo/bar/baz", parents: true)  # => 0
+p Dir.exist?("foo")                        # => false
+
+Dir.mkdir("foo/bar", parents: true)
+p Dir.rmdir("foo", ignore_non_empty: true) # => 0
+p Dir.exist?("foo/bar")                    # => true
+
+File.write("foo/file", "")
+p Dir.rmdir("foo/bar", parents: true, ignore_non_empty: :parents) # => 0
+p Dir.exist?("foo/bar")                    # => false
+p Dir.exist?("foo")                        # => true
+```
+
+- **SEE** [m:FileUtils?.rmdir]
+#%end
 
 ### def Dir.entries(path)                                        -> [String]
 ### def Dir.entries(path, encoding: Encoding.find("filesystem")) -> [String]
@@ -344,7 +383,11 @@ p Dir.chdir("/tmp") # => 0
 p Dir.getwd         # => "/tmp"
 ```
 
+#%since 4.1
+### def Dir.mkdir(path, mode = 0777, perm: mode, parents: false)    -> 0
+#%else
 ### def Dir.mkdir(path, mode = 0777)    -> 0
+#%end
 
 path で指定された新しいディレクトリを作ります。パーミッションは
 mode で指定された値に umask をかけた値 (mode & ~umask) になります。
@@ -355,7 +398,16 @@ mode で指定された値に umask をかけた値 (mode & ~umask) になりま
 
 - **param** `mode` -- ディレクトリのモードを整数で与えます。
 
+#%since 4.1
+- **param** `perm` -- `mode` と同じ意味のキーワード引数です。両方を指定した場合は `perm` が優先されます。
+
+- **param** `parents` -- true を指定すると、存在しない親ディレクトリも作成します。また、`path` がすでにディレクトリとして存在していても例外を発生させず 0 を返します。
+
+#%end
 - **raise** `Errno::EXXX` -- ディレクトリの作成に失敗した場合に発生します。
+#%since 4.1
+- **raise** `ArgumentError` -- `parents` が true か false でない場合に発生します。
+#%end
 
 ```ruby title="例"
 p File.umask                                  # => 2
@@ -363,6 +415,22 @@ Dir.mkdir('t', 0666)
 p "%#o" % (07777 & File.stat('t').mode)  # => "0664"
 ```
 
+#%since 4.1
+`parents` が true の場合、`mode` や `perm` は最後のディレクトリにだけ適用されます。
+作成される親ディレクトリのパーミッションは 0777 に umask をかけた値になります。
+すでに存在するディレクトリのパーミッションは変更しません。
+`path` がディレクトリ以外のファイルとして存在する場合は [c:Errno::EEXIST] が、
+`path` の途中の要素がディレクトリ以外のファイルである場合は [c:Errno::ENOTDIR] が発生します。
+
+```ruby title="例"
+File.umask(0022)
+p Dir.mkdir("a/b/c", 0700, parents: true)  # => 0
+p Dir.mkdir("a/b/c", parents: true)        # => 0
+p "%o" % File.stat("a").mode               # => "40755"
+p "%o" % File.stat("a/b/c").mode           # => "40700"
+```
+
+#%end
 - **SEE** [m:FileUtils?.makedirs]
 
 ### def Dir.new(path)                                                      -> Dir
