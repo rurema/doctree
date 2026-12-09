@@ -16,16 +16,26 @@ Ruby 3.3 の prism にはこのクラスはなく、[c:Prism::ParseResult] が�
 
 ### def value -> Array
 
+#%since 4.1
+字句解析の結果を、[c:Prism::Token] のインスタンスの配列で返します。
+
+以前の形式との互換性のため、直前からの字句解析器の状態を表す整数は [`Token#[]`](m:Prism::Token#[]) に 1 を指定して得られます。
+#%else
 字句解析の結果を、`[トークン, 直前からの字句解析器の状態を表す整数]`
 という 2 要素配列の配列で返します。トークンは [c:Prism::Token] のインスタンスです。
 
 トークンだけの配列が欲しい場合は `value.map(&:first)` のようにします。
+#%end
 
 ```ruby title="例"
 require "prism"
 
 result = Prism.lex("1 + 2")
+#%since 4.1
+p result.value.map(&:type)
+#%else
 p result.value.map { |token, _state| token.type }
+#%end
 # => [:INTEGER, :PLUS, :INTEGER, :EOF]
 ```
 

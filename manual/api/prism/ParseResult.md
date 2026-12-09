@@ -131,6 +131,7 @@ p result.magic_comments.first.key   # => "frozen_string_literal"
 p result.magic_comments.first.value # => "true"
 ```
 
+#%until 4.1
 ### def attach_comments! -> Array
 
 [m:Prism::ParseResult#comments] の各コメントを、前後の位置関係から構文木の各ノードの位置情報([c:Prism::Location])に関連付けます。
@@ -151,6 +152,8 @@ result.attach_comments!
 loc = result.value.statements.body[0].location
 p loc.comments.map { |c| c.location.slice } # => ["# leading"]
 ```
+
+#%end
 
 ### def data_loc -> Prism::Location | nil
 

@@ -8,7 +8,11 @@ library: prism
 ```ruby title="例"
 require "prism"
 
+#%since 4.1
+token = Prism.lex("1 + 2").value.first
+#%else
 token, _state = Prism.lex("1 + 2").value.first
+#%end
 p token.class    # => Prism::Token
 p token.type     # => :INTEGER
 p token.value    # => "1"
@@ -42,7 +46,11 @@ other が同じ `type` と `value` を持つ `Prism::Token` であれば true �
 require "prism"
 
 tokens = Prism.lex("1 + 1").value
+#%since 4.1
+p tokens[0] == tokens[2] # => true (別の位置の "1" どうし)
+#%else
 p tokens[0][0] == tokens[2][0] # => true (別の位置の "1" どうし)
+#%end
 ```
 
 ### def deconstruct_keys(keys) -> Hash
@@ -54,7 +62,11 @@ p tokens[0][0] == tokens[2][0] # => true (別の位置の "1" どうし)
 ```ruby title="例"
 require "prism"
 
+#%since 4.1
+token = Prism.lex("1 + 2").value.first
+#%else
 token, _state = Prism.lex("1 + 2").value.first
+#%end
 case token
 in {type:, value:}
   p [type, value]
@@ -70,7 +82,11 @@ end
 ```ruby title="例"
 require "prism"
 
+#%since 4.1
+token = Prism.lex("1 + 2").value.first
+#%else
 token, _state = Prism.lex("1 + 2").value.first
+#%end
 token.deep_freeze
 p token.frozen?       # => true
 p token.value.frozen? # => true
