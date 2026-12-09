@@ -115,8 +115,8 @@ p Addrinfo.unix("/tmp/sock", :DGRAM) # => #<Addrinfo: /tmp/sock SOCK_DGRAM>
 
 - **SEE** [m:Addrinfo.new]
 
-### def Addrinfo.foreach(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0) -> Enumerator
-### def Addrinfo.foreach(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0){|addrinfo| ... } -> [Addrinfo]
+### def Addrinfo.foreach(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0, timeout: nil) -> Enumerator
+### def Addrinfo.foreach(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0, timeout: nil){|addrinfo| ... } -> [Addrinfo]
 
 [m:Addrinfo.getaddrinfo] で得られる配列の各要素を繰り返します。
 
@@ -128,8 +128,20 @@ p Addrinfo.unix("/tmp/sock", :DGRAM) # => #<Addrinfo: /tmp/sock SOCK_DGRAM>
 - **param** `socktype` -- ソケットタイプ(整数、文字列、シンボル、もしくは nil)
 - **param** `protocol` -- プロトコル(整数、もしくは nil)
 - **param** `flags` -- フラグ(整数)
+#%since 4.0
+#%since 4.1
+- **param** `timeout` -- 名前解決のタイムアウトを秒数で指定します。`nil` の場合はタイムアウトしません。`nodename` が IP アドレスの場合など、名前解決のための問い合わせをしない場合は無視されます。
+#%else
+- **param** `timeout` -- 名前解決のタイムアウトを秒数で指定します。`nil` の場合はタイムアウトしません。`nodename` が IP アドレスの場合など、名前解決のための問い合わせをしない場合は無視されます。mswin と mingw ではタイムアウトしません。
+#%end
 
-### def Addrinfo.getaddrinfo(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0) -> [Addrinfo]
+- **raise** `IO::TimeoutError` -- 名前解決が `timeout` で指定した時間内に終わらなかった場合に発生します。
+- **raise** `ArgumentError` -- `timeout` に負の数を指定した場合に発生します。
+#%else
+- **param** `timeout` -- 指定してもエラーにはなりませんが、無視されます。
+#%end
+
+### def Addrinfo.getaddrinfo(nodename, service, family=nil, socktype=nil, protocol=nil, flags=0, timeout: nil) -> [Addrinfo]
 
 パラメータから複数の Addrinfo オブジェクトを生成し、その配列を返します。
 
@@ -164,8 +176,21 @@ p Addrinfo.getaddrinfo("www.kame.net", 80, nil, :STREAM)
 - **param** `socktype` -- ソケットタイプ(整数、文字列、シンボル、もしくは nil)
 - **param** `protocol` -- プロトコル(整数、もしくは nil)
 - **param** `flags` -- フラグ(整数)
+#%since 4.0
+#%since 4.1
+- **param** `timeout` -- 名前解決のタイムアウトを秒数で指定します。`nil` の場合はタイムアウトしません。`nodename` が IP アドレスの場合など、名前解決のための問い合わせをしない場合は無視されます。
+#%else
+- **param** `timeout` -- 名前解決のタイムアウトを秒数で指定します。`nil` の場合はタイムアウトしません。`nodename` が IP アドレスの場合など、名前解決のための問い合わせをしない場合は無視されます。mswin と mingw ではタイムアウトしません。
+#%end
+#%else
+- **param** `timeout` -- 指定してもエラーにはなりませんが、無視されます。
+#%end
 
 - **raise** `SocketError` -- [man:getaddrinfo(3)]がエラーを返したときに発生する例外です
+#%since 4.0
+- **raise** `IO::TimeoutError` -- 名前解決が `timeout` で指定した時間内に終わらなかった場合に発生します。
+- **raise** `ArgumentError` -- `timeout` に負の数を指定した場合に発生します。
+#%end
 - **SEE** [m:Addrinfo.foreach], [m:Socket.getaddrinfo]
 
 ## Instance methods
