@@ -71,7 +71,17 @@ prism はエラー耐性のあるパーサなので、構文エラーがあっ�
   ソースコードの周囲で定義済みのローカル変数を、シンボルの配列の配列で指定します。`eval` のように周囲のローカル変数を引き継いで解析したい場合に使います。
 - **`:version`**:
   解析に使う Ruby の構文バージョンを文字列(例 `"3.3.0"`)で指定します。
+#%since 4.1
+  省略した場合や、nil または `"nearest"` を指定した場合は、実行中の Ruby の構文バージョンで解析します。prism がその版に対応していない場合は、対応している最も近い版で解析します。`"latest"` を指定すると、prism が対応する最新の構文で解析します。
+#%else
   省略時は最新の構文として解析します。
+#%end
+#%since 4.1
+- **`:attach_comments`**:
+  true を指定すると、各コメントを構文木のノードに関連付けます。コメントは、同じ行でそのコメントより前に終わるノードのうち最後に終わるもの、なければそのコメントを含む最も内側のノード、それもなければトップレベルの文の並びに関連付けられます。関連付けられたコメントは [m:Prism::Node#comments] で得られます。
+- **`:raise_error`**:
+  true、または `:plain`(装飾なし)・`:style`(太字)・`:color`(太字と色)のいずれかを指定すると、ソースコードにエラーがある場合に例外を発生させます。発生する例外は通常 [c:SyntaxError] ですが、エラーの種類によっては [c:ArgumentError] や [c:LoadError] になります。例外のメッセージにはエラーのある行が含まれ、指定した値によってその装飾が変わります。true の場合の装飾は、標準エラー出力が端末かどうかや環境変数 `NO_COLOR` の有無で決まります。
+#%end
 
 上記以外にも `:command_line`, `:frozen_string_literal`, `:main_script`,
 `:partial_script` などのオプションがあります。利用可能なオプションの完全な一覧は prism のバージョンによって多少異なるため、公式ドキュメントを参照してください。
@@ -95,6 +105,20 @@ p result.errors.first.message  # => "unterminated string meets end of file"
 p result.value.class           # => Prism::ProgramNode (エラーがあっても構文木は返る)
 ```
 
+#%since 4.1
+
+```ruby title="例: 構文エラーで例外を発生させる"
+require "prism"
+
+begin
+  Prism.parse("1 +", raise_error: :plain)
+rescue SyntaxError => e
+  p e.class # => SyntaxError
+end
+```
+
+#%end
+
 - **SEE** [c:Prism::ParseResult]
 
 ### module_function def parse_file(filepath, **options) -> Prism::ParseResult
@@ -103,6 +127,9 @@ p result.value.class           # => Prism::ProgramNode (エラーがあっても
 オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
@@ -130,8 +157,12 @@ p result.success?      # => true
 #%else
 `source` を字句解析します。Ruby 3.3 の prism には字句解析専用の結果クラスがないため、戻り値は [c:Prism::ParseResult] のインスタンスです。
 #%end
+#%since 4.1
+`value` は [c:Prism::Token] の配列です。以前の形式との互換性のため、直前からの字句解析器の状態を表す整数は [`Token#[]`](m:Prism::Token#[]) に 1 を指定して得られます。オプションは [m:Prism?.parse] と同じです。
+#%else
 `value` は `[トークン, 直前からの字句解析器の状態(Integer)]` という
 2 要素配列の配列です。これは [c:Ripper] の [m:Ripper.lex] の戻り値の形式に近いものになっています。オプションは [m:Prism?.parse] と同じです。
+#%end
 
 - **param** `source` -- 解析する Ruby プログラムの文字列を指定します。
 
@@ -144,7 +175,11 @@ result = Prism.lex("1 + 2")
 #%since 3.4
 p result.class   # => Prism::LexResult
 #%end
+#%since 4.1
+result.value.each { |token| p [token.type, token.value, token[1]] }
+#%else
 result.value.each { |token, state| p [token.type, token.value, state] }
+#%end
 # => [:INTEGER, "1", 2]
 # => [:PLUS, "+", 1]
 # => [:INTEGER, "2", 2]
@@ -164,6 +199,9 @@ result.value.each { |token, state| p [token.type, token.value, state] }
 オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
@@ -177,7 +215,11 @@ result = Prism.lex_file("sample.rb")
 p result.class
 # => Prism::LexResult
 #%end
+#%since 4.1
+p result.value.map(&:type)
+#%else
 p result.value.map { |token, _state| token.type }
+#%end
 # => [:KEYWORD_DEF, :IDENTIFIER, :PARENTHESIS_LEFT, :IDENTIFIER, :COMMA,
 #     :IDENTIFIER, :PARENTHESIS_RIGHT, :EQUAL, :IDENTIFIER, :PLUS,
 #     :IDENTIFIER, :NEWLINE, :EOF]
@@ -236,6 +278,9 @@ p tokens.size  # => 4
 オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
@@ -246,7 +291,11 @@ File.write("sample.rb", "1 + 2\n")
 
 ast, tokens = Prism.parse_lex_file("sample.rb").value
 p ast.class # => Prism::ProgramNode
+#%since 4.1
+p tokens.map(&:type)
+#%else
 p tokens.map { |token, _state| token.type }
+#%end
 # => [:INTEGER, :PLUS, :INTEGER, :NEWLINE, :EOF]
 ```
 
@@ -315,6 +364,9 @@ p dumped.encoding  # => #<Encoding:ASCII-8BIT>
 と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
@@ -354,6 +406,9 @@ p comments.first.location.slice  # => "# hello"
 オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
@@ -450,6 +505,9 @@ p result.value.slice   # => "1 + 2"
 [m:Prism?.parse_file] を呼び出して [`.success?`](m:Prism::ParseResult#success?) を確認するのとほぼ同じ結果になりますが、構文木を Ruby オブジェクトとして構築しないぶん高速です。[m:Prism?.parse_success?] のファイル版です。オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
 ```ruby title="例"
@@ -471,6 +529,9 @@ p Prism.parse_file_success?("bad.rb")    # => false
 [m:Prism?.parse_file_success?] の否定です。オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
 ```ruby title="例"
@@ -530,6 +591,9 @@ p Prism.profile("1 + 2") # => nil
 [m:Prism?.profile] のファイル版です。オプションは [m:Prism?.parse] と同じです。
 
 - **param** `filepath` -- 解析する Ruby プログラムのファイルパスを指定します。
+#%since 4.1
+  [c:Pathname] のように `to_path` に応答するオブジェクトも指定できます。
+#%end
 - **param** `options` -- [m:Prism?.parse] を参照してください。
 
 ```ruby title="例"

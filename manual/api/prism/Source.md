@@ -219,6 +219,89 @@ p source.start_line
 
 #%end
 
+#%since 4.1
+### def comments -> Array
+
+解析中に見つかったコメント([c:Prism::Comment] のサブクラスのインスタンス)の配列を返します。
+
+[m:Prism::Result#comments] はこの値を返します。`attach_comments: true` を指定して解析した場合は、開始位置の順に並びます。
+
+```ruby title="例"
+require "prism"
+
+source = Prism.parse("a = 1 # trailing\n# alone\n").source
+p source.comments.map(&:slice)
+# => ["# trailing", "# alone"]
+```
+
+- **SEE** [m:Prism::Result#comments]
+
+### def comment_attachments -> Array
+
+各ノードに関連付けられたコメントを、ノードの `node_id` の順にまとめた配列を返します。
+
+`attach_comments: true` を指定して解析した場合だけ値が入り、指定しなかった場合は空配列です。特定のノードのコメントを得るには [m:Prism::Node#comments] や [m:Prism::Source#comments_for] を使ってください。
+
+### def comment_ranges -> Array
+
+[m:Prism::Source#comment_attachments] の中での、各ノードのコメントの範囲を表す整数の配列を返します。
+
+`node_id` 番目の要素がそのノードのコメントの開始位置、`node_id + 1` 番目の要素が終了位置(その位置は含まない)を表します。それ以外の要素は nil です。`attach_comments: true` を指定して解析した場合だけ値が入り、指定しなかった場合は空配列です。
+
+### def comments_for(node_id) -> Array
+
+`node_id` で指定したノードに関連付けられたコメントの配列を、開始位置の順に返します。
+
+`attach_comments: true` を指定して解析しなかった場合や、コメントが関連付けられていないノードの場合は空配列です。
+
+- **param** `node_id` -- ノードの [m:Prism::Node#node_id] を指定します。
+
+```ruby title="例"
+require "prism"
+
+result = Prism.parse("a = 1 # trailing\n", attach_comments: true)
+node = result.value.statements.body[0]
+p result.source.comments_for(node.node_id).map(&:slice)
+# => ["# trailing"]
+```
+
+- **SEE** [m:Prism::Node#comments]
+
+### def checksum -> Integer | nil
+
+ソースコードの内容が変わったかどうかを素早く判定するために使える、ソースコードのチェックサムを返します。
+
+[m:Prism::Source.for] に `checksum` を指定せずに作成した場合は nil です。
+
+```ruby title="例"
+require "prism"
+
+a = Prism.parse("1 + 2").source
+b = Prism.parse("1 + 2").source
+c = Prism.parse("1 + 3").source
+p a.checksum == b.checksum # => true
+p a.checksum == c.checksum # => false
+```
+
+### def replace_checksum(checksum) -> ()
+
+チェックサムを `checksum` に置き換えます。
+
+- **param** `checksum` -- 新しいチェックサムを指定します。
+
+```ruby title="例"
+require "prism"
+
+source = Prism.parse("1 + 2").source
+source.replace_checksum(42)
+p source.checksum
+# => 42
+```
+
+- **SEE** [m:Prism::Source#checksum]
+
+#%end
+
 #%version 3.3
 ### def start_line=(start_line)
 
@@ -240,7 +323,11 @@ p source.start_line
 ## Singleton Methods
 
 #%since 3.4
+#%since 4.1
+### def Prism::Source.for(source, start_line, offsets, comments = [], comment_attachments = [], comment_ranges = [], checksum = nil) -> Prism::Source
+#%else
 ### def Prism::Source.for(source, start_line, offsets) -> Prism::Source
+#%end
 
 指定したソースコード文字列から `Prism::Source` のインスタンスを作成します。
 
@@ -249,6 +336,12 @@ p source.start_line
 - **param** `source` -- ソースコードの文字列を指定します。
 - **param** `start_line` -- ソースコードが開始する行番号を指定します。通常は 1 ですが、このソースコードがより大きなソースコードの一部である場合や、`eval` の場合はそれ以外の値になることがあります。
 - **param** `offsets` -- ソースコード中の各行の開始バイトオフセットの配列を指定します。先頭の要素は必ず 0 です。
+#%since 4.1
+- **param** `comments` -- 解析中に見つかったコメントの配列を指定します。省略した場合は空配列です。
+- **param** `comment_attachments` -- ノードごとにまとめた、関連付け済みのコメントの配列を指定します。省略した場合は空配列です。
+- **param** `comment_ranges` -- [m:Prism::Source#comment_ranges] に対応する配列を指定します。省略した場合は空配列です。
+- **param** `checksum` -- ソースコードのチェックサムを指定します。省略した場合は nil です。
+#%end
 
 ```ruby title="例"
 require "prism"

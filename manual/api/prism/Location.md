@@ -115,11 +115,13 @@ p body[0].location.join(body[1].location).slice
 
 指定した属性だけを差し替えた新しい `Prism::Location` を返します。
 
+#%until 4.1
 ### def comments -> Array
 
 この位置に関連付けられたコメント([c:Prism::Comment] のサブクラスのインスタンス)の配列を返します。前に付くコメント、後ろに付くコメントの順に並びます。
 
 コメントの関連付けは [m:Prism::ParseResult#attach_comments!] を呼び出したときに行われます。呼び出す前は空配列です。
+#%end
 
 ### def ==(other) -> bool
 
@@ -128,6 +130,7 @@ other が同じ範囲を表す `Prism::Location` であれば true を返しま�
 - **param** `other` -- 比較対象のオブジェクト
 
 #%since 3.4
+#%until 4.1
 ### def leading_comments -> Array
 
 この位置の前に付くコメント([c:Prism::Comment] のサブクラスのインスタンス)の配列を返します。
@@ -147,6 +150,7 @@ p loc.trailing_comments.map { |c| c.slice } # => ["# trailing"]
 
 この位置の後ろに付くコメントの配列を返します。
 [m:Prism::ParseResult#attach_comments!] を呼び出す前は空配列です。
+#%end
 
 ### def chop -> Prism::Location
 
@@ -281,6 +285,7 @@ end
 ```
 
 #%since 3.4
+#%until 4.1
 ### def leading_comment(comment) -> ()
 
 この位置の前に付くコメントとして `comment` を追加します。
@@ -324,6 +329,7 @@ p loc.trailing_comments.map(&:slice)
 ```
 
 - **SEE** [m:Prism::Location#trailing_comments], [m:Prism::Location#leading_comment]
+#%end
 
 #%end
 
