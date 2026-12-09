@@ -1237,16 +1237,29 @@ p a.include?("b")     # => true
 p a.include?("z")     # => false
 ```
 
+#%since 4.1
+### def find_index(val, offset: 0)          -> Integer | nil
+### def index(val, offset: 0)               -> Integer | nil
+### def find_index(offset: 0) {|item| ...}  -> Integer | nil
+### def index(offset: 0) {|item| ...}       -> Integer | nil
+### def find_index(offset: 0)               -> Enumerator
+### def index(offset: 0)                    -> Enumerator
+#%else
 ### def find_index(val)          -> Integer | nil
 ### def index(val)               -> Integer | nil
 ### def find_index {|item| ...}  -> Integer | nil
 ### def index {|item| ...}       -> Integer | nil
 ### def find_index               -> Enumerator
 ### def index                    -> Enumerator
+#%end
 
 条件に一致する最初の要素の位置を返します。
 
 - **param** `val` -- 位置を知りたいオブジェクトを指定します。
+#%since 4.1
+- **param** `offset` -- 探索を始める位置を整数で指定します。負の値は末尾からの位置です。
+- **raise** `TypeError` -- `offset` に nil など整数以外の(暗黙の型変換が行えない)オブジェクトを指定した場合に発生します。
+#%end
 
 指定された val と == で等しい最初の要素の位置を返します。
 等しい要素がひとつもなかった場合は nil を返します。
@@ -1267,6 +1280,20 @@ p [0, 1, 0, 1, 0].index {|v| v > 0}   # => 1
 引数、ブロックのどちらも与えられなかった場合は、
 [c:Enumerator] のインスタンスを返します。
 
+#%since 4.1
+`offset` を指定した場合は、その位置の要素から末尾に向かって探索します。
+`offset` が負の場合は末尾からの位置として扱い、
+範囲外の場合は nil を返します。
+
+```ruby title="例"
+a = [1, 2, 3, 2, 1]
+p a.index(2, offset: 2)                 # => 3
+p a.index(1, offset: -1)                # => 4
+p a.index(offset: 2) {|v| v == 2 }      # => 3
+p a.index(2, offset: 4)                 # => nil
+```
+
+#%end
 - **SEE** [m:Array#rindex]
 
 ### def dig(idx, ...) -> object | nil
@@ -1654,9 +1681,15 @@ p a.rfind                      # => #<Enumerator: [1, 2, 3, 4, 5, 6]:rfind>
 - **SEE** [m:Enumerable#find], [m:Array#reverse_each], [m:Array#rindex]
 #%end
 
+#%since 4.1
+### def rindex(val, offset: -1)           -> Integer | nil
+### def rindex(offset: -1) {|item| ... }  -> Integer | nil
+### def rindex(offset: -1)                -> Enumerator
+#%else
 ### def rindex(val)           -> Integer | nil
 ### def rindex {|item| ... }  -> Integer | nil
 ### def rindex                -> Enumerator
+#%end
 
 指定された val と == で等しい最後の要素の位置を返します。
 等しい要素がひとつもなかった時には nil を返します。
@@ -1668,6 +1701,10 @@ p a.rfind                      # => #<Enumerator: [1, 2, 3, 4, 5, 6]:rfind>
 [c:Enumerator] オブジェクトを返します。
 
 - **param** `val` -- オブジェクトを指定します。
+#%since 4.1
+- **param** `offset` -- 探索を始める位置を整数で指定します。負の値は末尾からの位置です。
+- **raise** `TypeError` -- `offset` に nil など整数以外の(暗黙の型変換が行えない)オブジェクトを指定した場合に発生します。
+#%end
 
 ```ruby title="例"
 p [1, 0, 0, 1, 0].rindex(1)   # => 3
@@ -1676,6 +1713,21 @@ p [0, 0, 0, 0, 0].rindex(1)   # => nil
 p [0, 1, 0, 1, 0].rindex {|v| v > 0}   # => 3
 ```
 
+#%since 4.1
+`offset` を指定した場合は、その位置の要素から先頭に向かって探索します。
+`offset` が負の場合は末尾からの位置として扱い、
+末尾より後ろの場合は末尾の要素から探索します。
+先頭より前の場合は nil を返します。
+
+```ruby title="例"
+a = [1, 2, 3, 2, 1]
+p a.rindex(2, offset: 2)                # => 1
+p a.rindex(2, offset: -1)               # => 3
+p a.rindex(offset: 3) {|v| v == 2 }     # => 3
+p a.rindex(2, offset: 0)                # => nil
+```
+
+#%end
 - **SEE** [m:Array#index]
 
 ### def shift -> object | nil
