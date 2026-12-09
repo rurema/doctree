@@ -4082,18 +4082,28 @@ p "hello".delete_suffix!("hel") # => nil
 
 #%since 4.1
 ### def bit_get(offset, lsb_first: true) -> Integer | nil
+### def bit_get(offset, length, lsb_first: true) -> Integer | nil
+### def bit_get(range, lsb_first: true) -> Integer | nil
 
 0 から数えたビット位置 `offset` のビットを `0` か `1` の整数で返します。
 
 `offset` が `self` の範囲を超える場合は `nil` を返します。
 
-既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。`lsb_first` に `false` を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。
+`length` を指定すると、`offset` から `length` ビット分を 1 つの非負の整数として返します。`range` を指定すると、`range` が示すビットの範囲を 1 つの非負の整数として返します。範囲の最初のビットが結果の最下位ビットになり、範囲の幅に上限はありません(64 ビットを超える場合は大きな整数を返します)。範囲の端点に負の値を指定しても `self` の末尾から数えることはありません。末尾まで読むには終端のない範囲を使います。
+
+範囲の一部が `self` の末尾を超える場合は、切り詰められるのではなく `nil` を返します。ビット数が 0 の範囲は `0` を返しますが、その開始位置が `self` の末尾を超えている場合は `nil` を返します。
+
+既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。`lsb_first` に `false` を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。範囲を読む場合は、範囲の最初のビットが結果の最上位ビットになります。
 
 - **param** `offset` -- 取得するビットの位置を 0 から数えた整数で指定します。
+- **param** `length` -- 取得するビット数を指定します。
+- **param** `range` -- 取得するビットの範囲を [c:Range] オブジェクトで指定します。
 - **param** `lsb_first` -- バイト内のビットの番号の付け方を指定します。既定は `true`(最下位ビットが 0 番目)です。`false` を指定すると最上位ビットが 0 番目になります。
-- **return** -- `offset` のビットが立っていれば `1`、立っていなければ `0` を返します。`offset` が `self` の範囲を超える場合は `nil` を返します。
-- **raise** `IndexError` -- `offset` が負の場合に発生します。
-- **raise** `ArgumentError` -- `offset` がビット位置として表現できないほど大きい場合に発生します。
+- **return** -- `length` と `range` を指定しない場合は、`offset` のビットが立っていれば `1`、立っていなければ `0` を返します。指定した場合は、その範囲のビットを整数として返します。どちらの場合も、対象が `self` の範囲を超える場合は `nil` を返します。
+- **raise** `IndexError` -- `offset` または `range` の端点に負の値を指定した場合に発生します。
+- **raise** `ArgumentError` -- `length` に負の数を指定した場合に発生します。
+- **raise** `ArgumentError` -- `range` と `length` を同時に指定した場合に発生します。
+- **raise** `ArgumentError` -- ビット位置として表現できないほど大きい値を指定した場合に発生します。
 - **raise** `ArgumentError` -- `lsb_first` に `true`、`false` 以外を指定した場合に発生します。
 
 ```ruby title="例"
@@ -4103,9 +4113,22 @@ p s.bit_get(1) # => 1
 p s.bit_get(8) # => nil
 p s.bit_get(0, lsb_first: false) # => 1
 p s.bit_get(1, lsb_first: false) # => 0
+
+data = "\xF0\xAA".b
+p data.bit_get(0, 8)  # => 240
+p data.bit_get(4, 8)  # => 175
+p data.bit_get(0..7)  # => 240
+p data.bit_get(8..)   # => 170
+p data.bit_get(0, 16) # => 43760
+p data.bit_get(8, 9)  # => nil
+p data.bit_get(8, 0)  # => 0
+p data.bit_get(4, 8, lsb_first: false) # => 10
+
+hdr = "\x12\x34\x81\x80".b
+p hdr.bit_get(16, 16, lsb_first: false) # => 33152
 ```
 
-- **SEE** [m:String#bit_set?], [m:String#getbyte]
+- **SEE** [m:String#bit_put], [m:String#bit_set?], [m:String#bit_index], [m:String#getbyte]
 
 ### def bit_set?(offset, lsb_first: true) -> bool | nil
 
@@ -4244,6 +4267,62 @@ p s.bit_flip(4..11) # => "\xF0\xF0"
 
 - **SEE** [m:String#bit_set], [m:String#bit_clear]
 
+### def bit_put(offset, value, lsb_first: true) -> self
+### def bit_put(offset, length, value, lsb_first: true) -> self
+### def bit_put(range, value, lsb_first: true) -> self
+
+0 から数えたビット位置 `offset` のビットに `value` を書き込んで `self` を返します。
+
+`offset` と `value` だけを指定する形では、`value` は `0` か `1` で、1 ビットだけを書き込みます。`length` を指定すると、`offset` から `length` ビット分に非負の整数 `value` を書き込みます。`range` を指定すると、`range` が示すビットの範囲に `value` を書き込みます。`value` の最下位ビットが範囲の最初のビットになります。[m:String#bit_get] で同じ範囲を読むと、書き込んだ値が得られます。
+
+範囲の外側のビットは変化しません。範囲の端点に負の値を指定しても `self` の末尾から数えることはありません。末尾まで書き込むには終端のない範囲を使います。
+
+`value` は範囲のビット数に収まっていなければなりません。収まらない値や負の値を指定した場合は、切り詰められるのではなく `RangeError` が発生し、`self` は変化しません。下位のビットだけを書き込みたい場合は、あらかじめ `value` をマスクします。
+
+指定した範囲は全体が `self` の範囲内に収まっていなければなりません。範囲が `self` の末尾を超える場合は、切り詰められるのではなく `IndexError` が発生し、`self` が伸びることはありません。ビット数が 0 の範囲には `0` だけを指定でき、何も書き込みません。ただし、その開始位置が `self` の末尾を超えている場合は `IndexError` が発生します。
+
+既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。`lsb_first` に `false` を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。範囲に書き込む場合は、範囲の最初のビットに、`value` を範囲のビット数で表したときの最上位ビットが書き込まれます。
+
+書き込みは `self` のバイト列に対して行われ、文字エンコーディングは変化しません。
+
+- **param** `offset` -- 書き込みを開始するビットの位置を 0 から数えた整数で指定します。
+- **param** `length` -- 書き込むビット数を指定します。
+- **param** `range` -- 書き込むビットの範囲を [c:Range] オブジェクトで指定します。
+- **param** `value` -- 書き込む値を非負の整数で指定します。範囲のビット数に収まっていなければなりません。
+- **param** `lsb_first` -- バイト内のビットの番号の付け方を指定します。既定は `true`(最下位ビットが 0 番目)です。`false` を指定すると最上位ビットが 0 番目になります。
+- **return** -- `self` を返します。
+- **raise** `RangeError` -- `value` が負の場合、または範囲のビット数に収まらない場合に発生します。
+- **raise** `IndexError` -- `offset` または `range` の端点に負の値を指定した場合、または範囲の一部が `self` の外に及ぶ場合に発生します。
+- **raise** `ArgumentError` -- `length` に負の数を指定した場合に発生します。
+- **raise** `ArgumentError` -- `range` と `length` を同時に指定した場合に発生します。
+- **raise** `ArgumentError` -- ビット位置として表現できないほど大きい値を指定した場合に発生します。
+- **raise** `ArgumentError` -- `lsb_first` に `true`、`false` 以外を指定した場合に発生します。
+- **raise** `FrozenError` -- `self` が凍結されている場合に発生します。書き込むビット数が 0 の場合でも発生します。
+
+```ruby title="例"
+s = "\x00".b
+p s.bit_put(1, 1) # => "\x02"
+p s               # => "\x02"
+
+s = "\x00\x00".b
+p s.bit_put(4, 8, 0xAF) # => "\xF0\n"
+p s.bit_get(4, 8)       # => 175
+
+s = "\x00\x00".b
+p s.bit_put(8.., 0xAA) # => "\x00\xAA"
+
+s = "\xFF\xFF".b
+p s.bit_put(4, 8, 0) # => "\x0F\xF0"
+
+s = "\x00".b
+p s.bit_put(0, 4, 0x1F & 0xF) # => "\x0F"
+s.bit_put(0, 4, 0x1F)         # ~> RangeError: 31 out of 4-bit range
+
+p "\x00".b.bit_put(1, 1, lsb_first: false) # => "@"
+```
+
+- **SEE** [m:String#bit_get], [m:String#bit_set], [m:String#bit_clear], [m:String#bit_flip]
+
 ### def bit_count -> Integer
 ### def bit_count(offset, length, lsb_first: true) -> Integer
 ### def bit_count(range, lsb_first: true) -> Integer
@@ -4290,6 +4369,56 @@ p "\xF0".b.bit_count(0, 4, lsb_first: false) # => 4
 ```
 
 - **SEE** [m:Integer#bit_count], [m:String#bit_get]
+
+### def bit_index(bit, offset = 0, lsb_first: true) -> Integer | nil
+### def bit_index(bit, offset, length, lsb_first: true) -> Integer | nil
+### def bit_index(bit, range, lsb_first: true) -> Integer | nil
+
+`self` の中で最初に値が `bit` に等しいビットの位置を、0 から数えた整数で返します。
+
+そのようなビットが無い場合は `nil` を返します。
+
+`offset` を指定すると、ビット位置 `offset` から探し始めます。返される位置は、その場合も `self` の先頭から数えた値です。`offset` が `self` の末尾以降の場合は `nil` を返します。
+
+`offset` と `length` を指定すると、`offset` から `length` ビット分を探す範囲にします。`range` を指定すると、`range` が示すビットの範囲を探す範囲にします。探す範囲の終わりが `self` の末尾を超える場合は、末尾までを探します。
+
+既定では、各バイト内のビットは最下位ビット(LSB)から最上位ビット(MSB)の順に番号が付きます。`lsb_first` に `false` を指定すると、バイトの並び順はそのままに、各バイト内のビット番号だけが最上位ビット(MSB)から最下位ビット(LSB)の順になります。
+
+探索は `self` のバイト列に対して行われ、文字エンコーディングには依存しません。
+
+- **param** `bit` -- 探すビットの値を `0` か `1` で指定します。
+- **param** `offset` -- 探し始めるビットの位置を 0 から数えた整数で指定します。省略した場合は 0 です。
+- **param** `length` -- 探す範囲の長さをビット数で指定します。
+- **param** `range` -- 探す範囲を [c:Range] オブジェクトで指定します。
+- **param** `lsb_first` -- バイト内のビットの番号の付け方を指定します。既定は `true`(最下位ビットが 0 番目)です。`false` を指定すると最上位ビットが 0 番目になります。
+- **return** -- 見つかったビットの位置を、`self` の先頭から数えた整数で返します。見つからない場合は `nil` を返します。
+- **raise** `IndexError` -- `offset` または `range` の端点に負の値を指定した場合に発生します。
+- **raise** `ArgumentError` -- `length` に負の数を指定した場合に発生します。
+- **raise** `ArgumentError` -- `range` と `length` を同時に指定した場合に発生します。
+- **raise** `ArgumentError` -- `bit` に `0`、`1` 以外の整数を指定した場合に発生します。
+- **raise** `ArgumentError` -- ビット位置として表現できないほど大きい値を指定した場合に発生します。
+- **raise** `ArgumentError` -- `lsb_first` に `true`、`false` 以外を指定した場合に発生します。
+- **raise** `TypeError` -- `bit` に整数以外を指定した場合に発生します。
+
+```ruby title="例"
+data = "\xF0".b
+p data.bit_index(1)     # => 4
+p data.bit_index(0)     # => 0
+p "\x00".b.bit_index(1) # => nil
+
+p data.bit_index(1, 5)  # => 5
+p data.bit_index(0, 4)  # => nil
+p data.bit_index(1, 8)  # => nil
+
+p data.bit_index(1, 0, 4)   # => nil
+p data.bit_index(1, 4..)    # => 4
+p data.bit_index(1, 7, 100) # => 7
+
+p data.bit_index(1, lsb_first: false) # => 0
+p data.bit_index(0, lsb_first: false) # => 4
+```
+
+- **SEE** [m:String#bit_get], [m:String#bit_count], [m:String#bit_set?]
 
 ### def bitwise_not -> String
 
