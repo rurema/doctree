@@ -53,6 +53,57 @@ JIT の有効・無効はビルドオプションや実行環境に依存する�
 
 - **SEE** [m:RubyVM::ZJIT.enabled?], [m:RubyVM::YJIT.enable]
 
+#%since 4.1
+### def RubyVM::ZJIT.total_compile_time_ns -> Integer
+
+ZJIT がコンパイルに使った実時間の合計をナノ秒単位で返します。
+
+値は単調に増加します。ZJIT が有効でなければ 0 を返します。
+
+```ruby title="例"
+# ruby --zjit で実行した場合
+def add_one(x) = x + 1
+100.times { add_one(1) }
+p RubyVM::ZJIT.total_compile_time_ns > 0 # => true
+```
+
+- **SEE** [m:RubyVM::ZJIT.max_compile_time_ns], [m:RubyVM::ZJIT.max_compile_time_ns=], [m:RubyVM::ZJIT.stats]
+
+### def RubyVM::ZJIT.max_compile_time_ns -> Integer
+
+ZJIT がコンパイルに使ってよい時間の上限をナノ秒単位で返します。
+
+[m:RubyVM::ZJIT.total_compile_time_ns] がこの値以上になると、ZJIT は新たなコンパイルを止めます。
+0 は無制限を表し、デフォルトは 0 です。
+
+この上限は厳密なものではなく、コンパイルを止めている間にも ZJIT がコンパイルすることがあります。
+また、上限に達したかどうかはコンパイルが 1 つ終わるごとに判定されるため、上限に達する直前に始まったコンパイルは最後まで実行されます。
+JIT のウォームアップの速さを制御し、コンパイルの負荷をより長い時間に分散させるための機能です([feature:22236])。
+
+```ruby title="例"
+p RubyVM::ZJIT.max_compile_time_ns # => 0
+```
+
+- **SEE** [m:RubyVM::ZJIT.max_compile_time_ns=], [m:RubyVM::ZJIT.total_compile_time_ns]
+
+### def RubyVM::ZJIT.max_compile_time_ns=(ns)
+
+ZJIT がコンパイルに使ってよい時間の上限をナノ秒単位で設定します。
+
+意味は [m:RubyVM::ZJIT.max_compile_time_ns] を参照してください。
+0 は無制限を表します。
+
+- **param** `ns` -- 上限(ナノ秒)。[c:Integer] 以外は [c:Integer] に変換されます(`1.5` は `1` になります)。負の値は渡さないでください(符号なし整数として扱われ、非常に大きな値になります)。
+- **raise** `TypeError` -- `ns` に文字列など [c:Integer] に変換できないものを指定した場合に発生します。
+
+```ruby title="例"
+RubyVM::ZJIT.max_compile_time_ns = 10
+p RubyVM::ZJIT.max_compile_time_ns # => 10
+```
+
+- **SEE** [m:RubyVM::ZJIT.max_compile_time_ns], [m:RubyVM::ZJIT.total_compile_time_ns]
+#%end
+
 ### def RubyVM::ZJIT.stats_enabled? -> bool
 
 統計収集(`--zjit-stats`)が有効かどうかを返します。
