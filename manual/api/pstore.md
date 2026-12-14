@@ -31,7 +31,12 @@ end
 
 ## Class Methods
 
+#%since 4.1
+### def PStore.new(file, thread_safe = false, ultra_safe: false, follow_symlink: true) -> PStore
+### def PStore.new(file, thread_safe: false, ultra_safe: false, follow_symlink: true) -> PStore
+#%else
 ### def PStore.new(file, thread_safe = false) -> PStore
+#%end
 
 ファイル名 file に対してデータベースを読み書きします。
 
@@ -43,6 +48,19 @@ file のあるディレクトリは書き込み可能である必要がありま
 
 - **param** `thread_safe` -- 真を指定すると [c:Thread::Mutex] を用いてスレッドセーフになります。
                    デフォルトは偽です。
+#%since 4.1
+                   第 2 引数としても、キーワード引数としても指定できます。
+
+- **param** `ultra_safe` -- 真を指定すると、[m:PStore#ultra_safe=] に真を設定した場合と同じ状態になります。
+                   デフォルトは偽です。
+
+- **param** `follow_symlink` -- 偽を指定すると、データベースファイル自体がシンボリックリンクである場合に、
+                   シンボリックリンクをたどらず、[m:PStore#transaction] でファイルを開くときに
+                   [c:Errno::ELOOP] などの例外が発生します。
+                   データベースファイルのあるディレクトリまでのパスに含まれるシンボリックリンクには影響しません。
+                   [m:File::Constants::NOFOLLOW] が定義されていないプラットフォームでは効果がありません。
+                   デフォルトは真です。
+#%end
 
 ## Instance Methods
 
