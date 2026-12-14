@@ -158,7 +158,7 @@ p result.success?      # => true
 `source` を字句解析します。Ruby 3.3 の prism には字句解析専用の結果クラスがないため、戻り値は [c:Prism::ParseResult] のインスタンスです。
 #%end
 #%since 4.1
-`value` は [c:Prism::Token] の配列です。以前の形式との互換性のため、直前からの字句解析器の状態を表す整数は [`Token#[]`](m:Prism::Token#[]) に 1 を指定して得られます。オプションは [m:Prism?.parse] と同じです。
+`value` は [c:Prism::Token] の配列です。以前の `[トークン, 状態]` という形式との互換性のため、[`Token#[]`](m:Prism::Token#[]) と [m:Prism::Token#first] が用意されています。オプションは [m:Prism?.parse] と同じです。
 #%else
 `value` は `[トークン, 直前からの字句解析器の状態(Integer)]` という
 2 要素配列の配列です。これは [c:Ripper] の [m:Ripper.lex] の戻り値の形式に近いものになっています。オプションは [m:Prism?.parse] と同じです。
@@ -176,14 +176,18 @@ result = Prism.lex("1 + 2")
 p result.class   # => Prism::LexResult
 #%end
 #%since 4.1
-result.value.each { |token| p [token.type, token.value, token[1]] }
+result.value.each { |token| p [token.type, token.value] }
+# => [:INTEGER, "1"]
+# => [:PLUS, "+"]
+# => [:INTEGER, "2"]
+# => [:EOF, ""]
 #%else
 result.value.each { |token, state| p [token.type, token.value, state] }
-#%end
 # => [:INTEGER, "1", 2]
 # => [:PLUS, "+", 1]
 # => [:INTEGER, "2", 2]
 # => [:EOF, "", 2]
+#%end
 ```
 
 - **SEE** [m:Prism?.parse], [c:Ripper]
