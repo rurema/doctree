@@ -17,14 +17,22 @@ Ruby 3.3 の prism にはこのクラスはなく、[c:Prism::ParseResult] が�
 
 `[構文木, トークンの配列]` という 2 要素配列を返します。構文木は
 `Prism::ProgramNode`、トークンの配列は [c:Prism::LexResult] の
+#%since 4.1
+`value` と同じ [c:Prism::Token] の配列です。
+#%else
 `value` と同じ「[c:Prism::Token] と字句解析器の状態の整数のペア」の配列です。
+#%end
 
 ```ruby title="例"
 require "prism"
 
 ast, tokens = Prism.parse_lex("1 + 2").value
 p ast.class      # => Prism::ProgramNode
+#%since 4.1
+p tokens.map(&:type)
+#%else
 p tokens.map { |token, _state| token.type }
+#%end
 # => [:INTEGER, :PLUS, :INTEGER, :EOF]
 ```
 

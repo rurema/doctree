@@ -82,10 +82,12 @@ Visitor パターンの受け入れメソッドです。ノードの種類に応
 
 子ノードの配列を返します。[m:Prism::Node#child_nodes] と異なり、存在しないオプショナルな子ノードは含まれません(nil を含みません)。
 
+#%until 4.1
 ### def comment_targets -> [Prism::Node | Prism::Location]
 
 コメントの関連付け先になりうる子ノードや位置情報の配列を返します。
 [m:Prism::ParseResult#attach_comments!] が内部で使用します。
+#%end
 
 #%end
 ### def copy(**params) -> Prism::Node
@@ -111,8 +113,27 @@ p copied.equal?(call) # => false
 
 パターンマッチのハッシュパターン(`case node; in {value:}`)で使われます。ノードの各フィールドをキーに持つハッシュを返します。
 
+#%since 4.1
+位置情報のフィールド(`content_loc` など)は、末尾の `_loc` を除いた名前(`content` など)で、その位置に対応するソースコードの文字列も取り出せます(同じ名前のフィールドが別にある場合を除きます)。位置情報が存在しない場合は nil になります。
+#%end
+
 - **param** `keys` -- 取り出したいキーの配列。すべて取り出す場合は
        nil を指定します。
+
+#%since 4.1
+
+```ruby title="例"
+require "prism"
+
+node = Prism.parse('"foo"').value.statements.body[0]
+case node
+in {opening:, content:}
+  p [opening, content]
+end
+# => ["\"", "foo"]
+```
+
+#%end
 
 #%since 3.4
 ### def inspect -> String
@@ -298,6 +319,7 @@ p a === b # => true
 
 - **param** `cache` -- [m:Prism::Result#code_units_cache] で得たキャッシュを指定します。
 
+#%until 4.1
 ### def leading_comments -> [Prism::Comment]
 
 このノードの前に付くコメントの配列を返します。
@@ -308,11 +330,28 @@ p a === b # => true
 
 このノードの後ろに付くコメントの配列を返します。
 [`location.trailing_comments`](m:Prism::Location#trailing_comments) と同じです。
+#%end
 
 ### def comments -> [Prism::Comment]
 
+#%since 4.1
+このノードに関連付けられたコメントの配列を、開始位置の順に返します。
+
+コメントが関連付けられるのは、[m:Prism?.parse] などに `attach_comments: true` を指定して解析した場合だけです。指定しなかった場合は空配列です。
+
+```ruby title="例"
+require "prism"
+
+result = Prism.parse("a = 1 # trailing\n", attach_comments: true)
+node = result.value.statements.body[0]
+p node.comments.map(&:slice) # => ["# trailing"]
+```
+
+- **SEE** [m:Prism::Source#comments_for]
+#%else
 このノードに関連付けられた前後両方のコメントの配列を返します。
 [`location.comments`](m:Prism::Location#comments) と同じです。
+#%end
 
 #%end
 
@@ -343,8 +382,11 @@ p a === b # => true
 ### ノードクラスの一覧 {#node_classes}
 
 prism の各ノードクラス(`Prism::Node` のサブクラス)と、そのフィールド(子ノードや値を取得するアクセサ)の名前の一覧です。
-prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)から機械的に生成しています。
+prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 2.1.0)から機械的に生成しています。
 フィールドの構成が版によって異なるノードは、版ごとに行を分けています。各フィールドの意味は公式ドキュメントを参照してください。
+#%since 4.1
+Ruby 4.1 で名前が変わったフィールド(`InNode` の `in_loc`・`then_loc` など)は、以前の名前のメソッドでも参照できます。
+#%end
 
 | ノードクラス | フィールド |
 |--------------|------------|
@@ -481,6 +523,9 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `EmbeddedStatementsNode` | `opening_loc`, `statements`, `closing_loc` |
 | `EmbeddedVariableNode` | `operator_loc`, `variable` |
 | `EnsureNode` | `ensure_keyword_loc`, `statements`, `end_keyword_loc` |
+#%since 4.1
+| `ErrorRecoveryNode` | `unexpected` |
+#%end
 | `FalseNode` | (なし) |
 | `FindPatternNode` | `constant`, `left`, `requireds`, `right`, `opening_loc`, `closing_loc` |
 #%until 3.4
@@ -498,7 +543,12 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `ForNode` | `index`, `collection`, `statements`, `for_keyword_loc`, `in_keyword_loc`, `do_keyword_loc`, `end_keyword_loc` |
 | `ForwardingArgumentsNode` | (なし) |
 | `ForwardingParameterNode` | (なし) |
+#%until 4.1
 | `ForwardingSuperNode` | `block` |
+#%end
+#%since 4.1
+| `ForwardingSuperNode` | `keyword_loc`, `block` |
+#%end
 | `GlobalVariableAndWriteNode` | `name`, `name_loc`, `operator_loc`, `value` |
 #%until 3.4
 | `GlobalVariableOperatorWriteNode` | `name`, `name_loc`, `operator_loc`, `value`, `operator` |
@@ -521,7 +571,12 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 | `ImaginaryNode` | `numeric` |
 | `ImplicitNode` | `value` |
 | `ImplicitRestNode` | (なし) |
+#%until 4.1
 | `InNode` | `pattern`, `statements`, `in_loc`, `then_loc` |
+#%end
+#%since 4.1
+| `InNode` | `pattern`, `statements`, `in_keyword_loc`, `then_keyword_loc` |
+#%end
 #%until 3.4
 | `IndexAndWriteNode` | `flags`, `receiver`, `call_operator_loc`, `opening_loc`, `arguments`, `closing_loc`, `block`, `operator_loc`, `value` |
 #%end
@@ -614,15 +669,25 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 #%since 3.4
 | `MatchLastLineNode` | `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
 #%end
+#%until 4.1
 | `MatchPredicateNode` | `value`, `pattern`, `operator_loc` |
+#%end
+#%since 4.1
+| `MatchPredicateNode` | `value`, `pattern`, `keyword_loc` |
+#%end
 | `MatchRequiredNode` | `value`, `pattern`, `operator_loc` |
 | `MatchWriteNode` | `call`, `targets` |
+#%until 4.1
 | `MissingNode` | (なし) |
+#%end
 | `ModuleNode` | `locals`, `module_keyword_loc`, `constant_path`, `body`, `end_keyword_loc`, `name` |
 | `MultiTargetNode` | `lefts`, `rest`, `rights`, `lparen_loc`, `rparen_loc` |
 | `MultiWriteNode` | `lefts`, `rest`, `rights`, `lparen_loc`, `rparen_loc`, `operator_loc`, `value` |
 | `NextNode` | `arguments`, `keyword_loc` |
 | `NilNode` | (なし) |
+#%since 4.1
+| `NoBlockParameterNode` | `operator_loc`, `keyword_loc` |
+#%end
 | `NoKeywordsParameterNode` | `operator_loc`, `keyword_loc` |
 | `NumberedParametersNode` | `maximum` |
 | `NumberedReferenceReadNode` | `number` |
@@ -690,16 +755,22 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 #%until 3.4
 | `SymbolNode` | `flags`, `opening_loc`, `value_loc`, `closing_loc`, `unescaped` |
 #%end
-#%since 3.4
+#%version 3.4...4.1
 | `SymbolNode` | `opening_loc`, `value_loc`, `closing_loc`, `unescaped` |
+#%end
+#%since 4.1
+| `SymbolNode` | `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
 #%end
 | `TrueNode` | (なし) |
 | `UndefNode` | `names`, `keyword_loc` |
 #%until 3.4
 | `UnlessNode` | `keyword_loc`, `predicate`, `then_keyword_loc`, `statements`, `consequent`, `end_keyword_loc` |
 #%end
-#%since 3.4
+#%version 3.4...4.1
 | `UnlessNode` | `keyword_loc`, `predicate`, `then_keyword_loc`, `statements`, `else_clause`, `end_keyword_loc` |
+#%end
+#%since 4.1
+| `UnlessNode` | `unless_keyword_loc`, `predicate`, `then_keyword_loc`, `statements`, `else_clause`, `end_keyword_loc` |
 #%end
 #%until 3.4
 | `UntilNode` | `flags`, `keyword_loc`, `closing_loc`, `predicate`, `statements` |
@@ -707,14 +778,20 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 #%version 3.4
 | `UntilNode` | `keyword_loc`, `closing_loc`, `predicate`, `statements` |
 #%end
-#%since 4.0
+#%version 4.0
 | `UntilNode` | `keyword_loc`, `do_keyword_loc`, `closing_loc`, `predicate`, `statements` |
+#%end
+#%since 4.1
+| `UntilNode` | `until_keyword_loc`, `do_keyword_loc`, `end_keyword_loc`, `predicate`, `statements` |
 #%end
 #%until 3.4
 | `WhenNode` | `keyword_loc`, `conditions`, `statements` |
 #%end
-#%since 3.4
+#%version 3.4...4.1
 | `WhenNode` | `keyword_loc`, `conditions`, `then_keyword_loc`, `statements` |
+#%end
+#%since 4.1
+| `WhenNode` | `when_keyword_loc`, `conditions`, `then_keyword_loc`, `statements` |
 #%end
 #%until 3.4
 | `WhileNode` | `flags`, `keyword_loc`, `closing_loc`, `predicate`, `statements` |
@@ -722,8 +799,11 @@ prism の `config.yml`(3.3= prism 0.19.0・3.4= 1.2.0・4.0= 1.7.0・4.1= 1.9.0)
 #%version 3.4
 | `WhileNode` | `keyword_loc`, `closing_loc`, `predicate`, `statements` |
 #%end
-#%since 4.0
+#%version 4.0
 | `WhileNode` | `keyword_loc`, `do_keyword_loc`, `closing_loc`, `predicate`, `statements` |
+#%end
+#%since 4.1
+| `WhileNode` | `while_keyword_loc`, `do_keyword_loc`, `end_keyword_loc`, `predicate`, `statements` |
 #%end
 #%until 3.4
 | `XStringNode` | `flags`, `opening_loc`, `content_loc`, `closing_loc`, `unescaped` |
