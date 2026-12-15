@@ -74,6 +74,7 @@ p RubyVM::ZJIT.total_compile_time_ns > 0 # => true
 ZJIT がコンパイルに使ってよい時間の上限をナノ秒単位で返します。
 
 [m:RubyVM::ZJIT.total_compile_time_ns] がこの値以上になると、ZJIT は新たなコンパイルを止めます。
+止まったあとでも、[m:RubyVM::ZJIT.max_compile_time_ns=] で上限を [m:RubyVM::ZJIT.total_compile_time_ns] より大きい値にするか 0 にすると、コンパイルを再開します。
 0 は無制限を表し、デフォルトは 0 です。
 
 この上限は厳密なものではなく、コンパイルを止めている間にも ZJIT がコンパイルすることがあります。
