@@ -286,6 +286,9 @@ DNSについては以下を参照してください。
 resolv_conf が nil の場合は
 /etc/resolv.conf もしくはプラットフォーム固有の
 DNS設定を利用します。
+#%since 4.1
+Cygwin 以外の Windows では、/etc/resolv.conf が存在してもレジストリの DNS 設定を利用します(Ruby 4.0 までは、カレントドライブ上の /etc/resolv.conf が存在すればそれを利用していました)。
+#%end
 resolv_conf が文字列の場合は /etc/resolv.conf と同じフォーマットのファイルを設定に利用します。
 resolv_conf がハッシュの場合は、:nameserver, :search, :ndots
 というキーが利用可能です。

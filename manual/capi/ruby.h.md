@@ -547,6 +547,7 @@ obj を struct RArray* にキャストする。
 64 ビットの mswin では、長さを `long` で保持すると 2GiB で切り詰められ、`rb_range_beg_len` などの出力引数に `long *` を渡すとコンパイルエラーになります。
 `long` が必要なときは [f:rb_len2long] で変換してください。
 また 64 ビットの mswin では ABI も変わるため、拡張ライブラリの再ビルドが必要です。
+mswin では、拡張ライブラリのビルド時に、互換性のないポインタ型(警告 C4133)がエラーとして扱われます。`rb_len_t *` の引数に `long *` を渡す場合だけでなく、型の合わないポインタは、Ruby 4.0 までは警告が出るだけでコンパイルできていたものもコンパイルエラーになります。
 古い版もサポートする拡張ライブラリは、[f:HAVE_RB_LEN_T] が未定義のときに `typedef long rb_len_t;` などで代用できます。
 extconf.rb からは `RbConfig::SIZEOF["rb_len_t"]` で大きさを取得できます。
 なお 64 ビットの mswin でも Fixnum の範囲 ([f:FIXNUM_MAX]) は 31 ビットのままなので、[f:LEN2NUM] の結果は `2**30` 以上で Bignum になります。
