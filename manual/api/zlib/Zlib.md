@@ -8,6 +8,69 @@ zlib ライブラリに含まれている雑多な機能を提供するモジュ
 
 - **SEE** [man:zlib(3)]
 
+## Singleton Methods
+
+### def Zlib.deflate(string, level = Zlib::DEFAULT_COMPRESSION ) -> String
+{: since="1.9.3"}
+#%since 4.1
+### def Zlib.dump(string, level = Zlib::DEFAULT_COMPRESSION ) -> String
+#%end
+
+引数 string を圧縮します。[m:Zlib::Deflate.deflate] と同じです。
+
+- **param** `string` -- 圧縮する文字列を指定します。
+- **param** `level` -- 圧縮の水準を詳細に指定します。
+             有効な値は [m:Zlib::NO_COMPRESSION],
+             [m:Zlib::BEST_SPEED], [m:Zlib::BEST_COMPRESSION],
+             [m:Zlib::DEFAULT_COMPRESSION] 及び 0 から 9 の整数です。
+
+- **SEE** [m:Zlib::Deflate.deflate]
+
+### def Zlib.inflate(string) -> String
+{: since="1.9.3"}
+#%since 4.1
+### def Zlib.load(string) -> String
+#%end
+
+引数 string を展開します。[m:Zlib::Inflate.inflate] と同じです。
+
+- **param** `string` -- 展開する文字列を指定します。
+
+- **raise** `Zlib::NeedDict` -- 展開に辞書が必要な場合に発生します。
+
+- **SEE** [m:Zlib::Inflate.inflate]
+
+### def Zlib.gzip(string, level: nil, strategy: nil) -> String
+{: since="2.4.0"}
+
+string を gzip 形式に圧縮した文字列を返します。
+
+- **param** `string` -- 圧縮する文字列を指定します。
+- **param** `level` -- 圧縮の水準を整数で指定します。有効な値は [m:Zlib::NO_COMPRESSION], [m:Zlib::BEST_SPEED], [m:Zlib::BEST_COMPRESSION], [m:Zlib::DEFAULT_COMPRESSION] (デフォルト) 及び 0 から 9 の整数です。
+- **param** `strategy` -- 圧縮方法を整数で指定します。有効な値は [m:Zlib::FILTERED], [m:Zlib::HUFFMAN_ONLY], [m:Zlib::DEFAULT_STRATEGY] (デフォルト) 等です。[m:Zlib::Deflate.new] を参照してください。
+
+```ruby
+require 'zlib'
+
+compressed = Zlib.gzip('hoge fuga')
+p Zlib.gunzip(compressed) # => "hoge fuga"
+```
+
+- **SEE** [m:Zlib.gunzip]
+
+### def Zlib.gunzip(string) -> String
+{: since="2.4.0"}
+
+gzip 形式で圧縮された文字列 string を展開した文字列を返します。
+
+[m:Zlib.gzip] で圧縮したデータを元に戻すために使います。
+
+- **param** `string` -- 展開する、gzip 形式で圧縮された文字列を指定します。
+
+- **raise** `Zlib::GzipFile::Error` -- gzip 形式でないデータを渡した場合などに発生します。
+
+- **SEE** [m:Zlib.gzip]
+
 ## Module Functions
 
 ### module_function def zlib_version -> String
@@ -57,65 +120,6 @@ CRC チェックサムの計算に用いるテーブルを配列で返します�
 - **param** `crc2` -- CRC-32 チェックサムを指定します。
 
 - **param** `length` -- crc2 を生成するのに使用した文字列の長さを指定します。
-
-### module_function def deflate(string, level = Zlib::DEFAULT_COMPRESSION ) -> String
-#%since 4.1
-### module_function def dump(string, level = Zlib::DEFAULT_COMPRESSION ) -> String
-#%end
-
-引数 string を圧縮します。[m:Zlib::Deflate.deflate] と同じです。
-
-- **param** `string` -- 圧縮する文字列を指定します。
-- **param** `level` -- 圧縮の水準を詳細に指定します。
-             有効な値は [m:Zlib::NO_COMPRESSION],
-             [m:Zlib::BEST_SPEED], [m:Zlib::BEST_COMPRESSION],
-             [m:Zlib::DEFAULT_COMPRESSION] 及び 0 から 9 の整数です。
-
-- **SEE** [m:Zlib::Deflate.deflate]
-
-### module_function def inflate(string) -> String
-#%since 4.1
-### module_function def load(string) -> String
-#%end
-
-引数 string を展開します。[m:Zlib::Inflate.inflate] と同じです。
-
-- **param** `string` -- 展開する文字列を指定します。
-
-- **raise** `Zlib::NeedDict` -- 展開に辞書が必要な場合に発生します。
-
-- **SEE** [m:Zlib::Inflate.inflate]
-
-### module_function def gzip(string, level: nil, strategy: nil) -> String
-{: since="2.4.0"}
-
-string を gzip 形式に圧縮した文字列を返します。
-
-- **param** `string` -- 圧縮する文字列を指定します。
-- **param** `level` -- 圧縮の水準を整数で指定します。有効な値は [m:Zlib::NO_COMPRESSION], [m:Zlib::BEST_SPEED], [m:Zlib::BEST_COMPRESSION], [m:Zlib::DEFAULT_COMPRESSION] (デフォルト) 及び 0 から 9 の整数です。
-- **param** `strategy` -- 圧縮方法を整数で指定します。有効な値は [m:Zlib::FILTERED], [m:Zlib::HUFFMAN_ONLY], [m:Zlib::DEFAULT_STRATEGY] (デフォルト) 等です。[m:Zlib::Deflate.new] を参照してください。
-
-```ruby
-require 'zlib'
-
-compressed = Zlib.gzip('hoge fuga')
-p Zlib.gunzip(compressed) # => "hoge fuga"
-```
-
-- **SEE** [m:Zlib?.gunzip]
-
-### module_function def gunzip(string) -> String
-{: since="2.4.0"}
-
-gzip 形式で圧縮された文字列 string を展開した文字列を返します。
-
-[m:Zlib?.gzip] で圧縮したデータを元に戻すために使います。
-
-- **param** `string` -- 展開する、gzip 形式で圧縮された文字列を指定します。
-
-- **raise** `Zlib::GzipFile::Error` -- gzip 形式でないデータを渡した場合などに発生します。
-
-- **SEE** [m:Zlib?.gzip]
 
 ## Constants
 
