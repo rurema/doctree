@@ -59,6 +59,9 @@ CRC チェックサムの計算に用いるテーブルを配列で返します�
 - **param** `length` -- crc2 を生成するのに使用した文字列の長さを指定します。
 
 ### module_function def deflate(string, level = Zlib::DEFAULT_COMPRESSION ) -> String
+#%since 4.1
+### module_function def dump(string, level = Zlib::DEFAULT_COMPRESSION ) -> String
+#%end
 
 引数 string を圧縮します。[m:Zlib::Deflate.deflate] と同じです。
 
@@ -71,6 +74,9 @@ CRC チェックサムの計算に用いるテーブルを配列で返します�
 - **SEE** [m:Zlib::Deflate.deflate]
 
 ### module_function def inflate(string) -> String
+#%since 4.1
+### module_function def load(string) -> String
+#%end
 
 引数 string を展開します。[m:Zlib::Inflate.inflate] と同じです。
 
