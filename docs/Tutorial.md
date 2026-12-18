@@ -133,6 +133,20 @@ $ bundle exec bitclust server --database=/tmp/db-3.4 --baseurl="" --port=30080 -
 
 なお、編集をデータベースに反映するには `rake generate:3.4` を再実行してください。
 
+### 6.3 原稿 1 ファイルだけを確認する場合
+
+データベースを作らずに、原稿 1 ファイルの見た目だけを手早く確認することもできます。`bitclust htmlfile` は HTML を標準出力に書き出します。
+
+```
+$ bundle exec bitclust htmlfile manual/api/pstore.md > /tmp/pstore.html
+$ bundle exec bitclust htmlfile --target=Array#map manual/api/_builtin/Array.md > /tmp/array-map.html
+```
+
+- `--target` を省略するとライブラリのページになります。クラスやメソッドのページは `--target=Array` や `--target=Array#map` のように指定します。
+- Ruby のバージョンは `--ruby=3.4` のように指定します（省略すると実行中の Ruby のバージョンになります）。
+- `manual/doc/` 以下の原稿はそのままドキュメントのページになります。C API の原稿（`manual/capi/`）は `bitclust --capi htmlfile --target=rb_ary_new manual/capi/array.c.md` のように、`--capi` をサブコマンドの前に付け、`--target` で関数を 1 つ指定します。
+- 他のページへのリンクは張られますが、リンク先のページは作られません。リンクの確認や全体の表示は 6.1 と 6.2 の方法で行ってください。
+
 ## 7. commit する
 
 編集内容を確認しましたら、commit してください。
