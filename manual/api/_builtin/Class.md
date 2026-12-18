@@ -50,7 +50,9 @@ klass
 ```
 
 この場合も生成したクラスを返します。
+#%until 4.1
 ブロックの実行は Class#initialize が行います。
+#%end
 
 - **param** `superclass` -- 生成するクラスのスーパークラスを指定します。
 
@@ -87,6 +89,15 @@ end
 
 p klass.allocate.initialized? # => false
 ```
+
+#%since 4.1
+- **raise** `TypeError` -- [c:Class] 自身に対して呼び出した場合に発生します。
+
+```ruby title="例: Class 自身に対して呼び出した場合"
+Class.allocate  # ~> TypeError
+```
+
+#%end
 
 ### def new(*args, &block)    -> object
 
