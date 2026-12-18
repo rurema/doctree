@@ -334,6 +334,9 @@ unparse は将来削除される予定です。
 
 - **`:indent`**:
   インデントに使用する文字列を指定します。デフォルトは空文字列です。
+#%since 4.1
+  オブジェクトの中では `:object_nl` が、配列の中では `:array_nl` が空文字列の場合、インデントは出力されません。
+#%end
 - **`:space`**:
   a string that is put after, a : or , delimiter (default: '')
 - **`:space_before`**:
@@ -353,6 +356,9 @@ unparse は将来削除される予定です。
 - **`:max_nesting`**:
   入れ子になっているデータの最大の深さを指定します。
   偽を指定すると深さのチェックを行いません。デフォルトは 100 です。
+#%since 4.1
+  負の数を指定すると [c:ArgumentError] が発生します。
+#%end
 - **`:ascii_only`**:
   真を指定すると、ASCII 以外の文字を `\uXXXX` の形式にエスケープします。デフォルトは偽です。
 #%since 3.3
@@ -534,6 +540,9 @@ p JSON.load(str, proc{|v| p v }) # => {"a"=>1, "b"=>2, "c"=>3}
 #%else
   デフォルトは偽です。
 #%end
+#%since 4.1
+  負の数を指定すると [c:ArgumentError] が発生します。
+#%end
 - **`:allow_nan`**:
   真を指定した場合、[m:JSON::NaN], [m:JSON::Infinity],
   [m:JSON::MinusInfinity] を生成することを許すようになります。
@@ -637,6 +646,9 @@ filespec で指定した JSON 形式のファイルを Ruby オブジェクト�
 - **`:max_nesting`**:
   入れ子になっているデータの最大の深さを指定します。
   偽を指定すると深さのチェックを行いません。デフォルトは 100 です。
+#%since 4.1
+  負の数を指定すると [c:ArgumentError] が発生します。
+#%end
 - **`:allow_nan`**:
   真を指定すると [rfc:4627] を無視してパース時に [m:JSON::NaN], [m:JSON::Infinity],
   [m:JSON::MinusInfinity] を許可するようになります。デフォルトは偽です。
@@ -779,6 +791,9 @@ JSON.parse('{"a":1}', foo: 1)                  # ~> unknown keyword: foo (Argume
   入れ子になっているデータの最大の深さを指定します。
   数値を指定すると深さのチェックを行います。偽を指定すると深さのチェックを行いません。
   デフォルトは偽です。
+#%since 4.1
+  負の数を指定すると [c:ArgumentError] が発生します。
+#%end
 - **`:allow_nan`**:
   真を指定すると [rfc:4627] を無視してパース時に [m:JSON::NaN], [m:JSON::Infinity],
   [m:JSON::MinusInfinity] を許可するようになります。デフォルトは真です。

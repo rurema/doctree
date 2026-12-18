@@ -23,6 +23,9 @@ JSON 形式の文字列を生成するための設定を保持しておくため
 
 - **`:indent`**:
   インデントに使用する文字列を指定します。デフォルトは空文字列です。
+#%since 4.1
+  オブジェクトの中では `:object_nl` が、配列の中では `:array_nl` が空文字列の場合、インデントは出力されません。
+#%end
 - **`:space`**:
   JSON 形式の文字列のトークン間に挿入する文字列を指定します。デフォルトは空文字列です。
 - **`:space_before`**:
@@ -47,6 +50,9 @@ JSON 形式の文字列を生成するための設定を保持しておくため
 - **`:max_nesting`**:
   入れ子になっているデータの最大の深さを指定します。
   0 を指定すると深さのチェックを行いません。デフォルトは 100 です。
+#%since 4.1
+  負の数を指定すると [c:ArgumentError] が発生します。
+#%end
 #%since 3.3
 - **`:script_safe`**:
 #%since 4.1
@@ -314,12 +320,20 @@ require "json"
 json_state = JSON::State.new(indent: "\t")
 json_state.indent # => "\t"
 p JSON.generate({key1: "value1", key2: "value2"}, json_state)
+#%since 4.1
+# => "{\"key1\":\"value1\",\"key2\":\"value2\"}"
+#%else
 # => "{\t\"key1\":\"value1\",\t\"key2\":\"value2\"}"
+#%end
 
 json_state.configure(indent: "  ")
 json_state.indent # => "  "
 p JSON.generate({key1: "value1", key2: "value2"}, json_state)
+#%since 4.1
+# => "{\"key1\":\"value1\",\"key2\":\"value2\"}"
+#%else
 # => "{  \"key1\":\"value1\",  \"key2\":\"value2\"}"
+#%end
 ```
 
 - **SEE** [m:JSON::State.new]
@@ -327,6 +341,9 @@ p JSON.generate({key1: "value1", key2: "value2"}, json_state)
 ### def indent -> String
 
 インデントに使用する文字列を返します。
+#%since 4.1
+オブジェクトの中では [m:JSON::State#object_nl] が、配列の中では [m:JSON::State#array_nl] が空文字列の場合、インデントは出力されません。
+#%end
 
 ```ruby title="例"
 require "json"
@@ -334,12 +351,19 @@ require "json"
 json_state = JSON::State.new(indent: "\t")
 json_state.indent # => "\t"
 p JSON.generate({key1: "value1", key2: "value2"}, json_state)
+#%since 4.1
+# => "{\"key1\":\"value1\",\"key2\":\"value2\"}"
+#%else
 # => "{\t\"key1\":\"value1\",\t\"key2\":\"value2\"}"
+#%end
 ```
 
 ### def indent=(string)
 
 インデントに使用する文字列をセットします。
+#%since 4.1
+オブジェクトの中では [m:JSON::State#object_nl] が、配列の中では [m:JSON::State#array_nl] が空文字列の場合、インデントは出力されません。
+#%end
 
 - **param** `string` -- インデントに使用する文字列を指定します。
 
@@ -349,10 +373,18 @@ require "json"
 json_state = JSON::State.new(indent: "\t")
 json_state.indent # => "\t"
 p JSON.generate({key1: "value1", key2: "value2"}, json_state)
+#%since 4.1
+# => "{\"key1\":\"value1\",\"key2\":\"value2\"}"
+#%else
 # => "{\t\"key1\":\"value1\",\t\"key2\":\"value2\"}"
+#%end
 json_state.indent = "  "
 p JSON.generate({key1: "value1", key2: "value2"}, json_state)
+#%since 4.1
+# => "{\"key1\":\"value1\",\"key2\":\"value2\"}"
+#%else
 # => "{  \"key1\":\"value1\",  \"key2\":\"value2\"}"
+#%end
 ```
 
 ### def max_nesting -> Integer
@@ -383,6 +415,10 @@ JSON.generate([[[[[[[[[[]]]]]]]]]], json_state)
 生成される JSON 形式の文字列のネストの深さの最大値をセットします。
 
 この値にゼロをセットすると、ネストの深さのチェックを行いません。
+
+#%since 4.1
+- **raise** `ArgumentError` -- `depth` に負の数を指定した場合に発生します。
+#%end
 
 ```ruby title="例"
 require "json"
