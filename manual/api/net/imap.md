@@ -479,22 +479,46 @@ IDLE の応答を待つ秒数を返します。
 #%end
 - **SEE** [m:Net::IMAP#idle]
 
-#%since 4.0
+#%since 3.2
 ### def max_response_size -> Integer | nil
+#%since 3.4
+{: since="3.4.4"}
+#%end
+#%version 3.3...3.4
+{: since="3.3.9"}
+#%end
+#%until 3.3
+{: since="3.2.9"}
+#%end
 
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
 
+#%since 3.4
 接続の設定 [m:Net::IMAP::Config#max_response_size] の値を返します。
+#%else
+既定値は nil です。
+#%end
 nil は上限がないことを表します。
 
 - **SEE** [m:Net::IMAP#max_response_size=]
 
 ### def max_response_size=(val)
+#%since 3.4
+{: since="3.4.4"}
+#%end
+#%version 3.3...3.4
+{: since="3.3.9"}
+#%end
+#%until 3.3
+{: since="3.2.9"}
+#%end
 
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
 
+#%since 3.4
 接続の設定 [m:Net::IMAP::Config#max_response_size=] に設定します。
 
+#%end
 - **param** `val` -- 上限のバイト数。nil で上限をなくします。
 - **SEE** [m:Net::IMAP#max_response_size]
 
@@ -1904,8 +1928,9 @@ p config.max_non_synchronizing_literal # => -1
 - **SEE** [m:Net::IMAP::Config#max_non_synchronizing_literal]
 
 #%end
-#%since 4.0
+#%since 3.4
 ### def max_response_size -> Integer | nil
+{: since="3.4.4"}
 
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
 
@@ -1923,6 +1948,7 @@ nil は上限がないことを表します。
 - **SEE** [m:Net::IMAP::Config#max_response_size=], [m:Net::IMAP#max_response_size]
 
 ### def max_response_size=(val)
+{: since="3.4.4"}
 
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
 
@@ -3176,7 +3202,7 @@ LOGINDISABLED を確認するかどうかは [m:Net::IMAP::Config#enforce_logind
 
 データフォーマットが正しくない場合に発生する例外のクラスです。
 
-#%since 4.0
+#%since 3.2
 # class Net::IMAP::ResponseReadError < Net::IMAP::Error
 
 設定された上限のためにサーバからの応答を読めないときに発生する例外のクラスです。
@@ -3188,16 +3214,36 @@ LOGINDISABLED を確認するかどうかは [m:Net::IMAP::Config#enforce_logind
 サーバからの応答 1 つの大きさが [m:Net::IMAP#max_response_size] を超えるときに発生する例外のクラスです。
 
 応答の大きさが上限に達するか、リテラルを読むと上限を超えるときに発生し、接続は閉じられます。
+#%since 3.4
 上限については [m:Net::IMAP::Config#max_response_size] を参照してください。
+#%end
 
 ## Instance Methods
 ### def bytes_read -> Integer | nil
+#%since 3.4
+{: since="3.4.4"}
+#%end
+#%version 3.3...3.4
+{: since="3.3.9"}
+#%end
+#%until 3.3
+{: since="3.2.9"}
+#%end
 
 例外が発生した時点までに、その応答について読み込んだバイト数を返します。
 
 例外の生成時に指定されなかったときは nil を返します。
 
 ### def literal_size -> Integer | nil
+#%since 3.4
+{: since="3.4.4"}
+#%end
+#%version 3.3...3.4
+{: since="3.3.9"}
+#%end
+#%until 3.3
+{: since="3.2.9"}
+#%end
 
 リテラルを読む前に上限を超えると分かったときは、そのリテラルの大きさ(バイト数)を返します。
 
@@ -3205,6 +3251,15 @@ LOGINDISABLED を確認するかどうかは [m:Net::IMAP::Config#enforce_logind
 ただし、Ruby 4.0.6 以降に付属する net-imap 0.6.4 から 0.6.8 までは、不具合により nil ではなく false を返します。
 
 ### def max_response_size -> Integer | nil
+#%since 3.4
+{: since="3.4.4"}
+#%end
+#%version 3.3...3.4
+{: since="3.3.9"}
+#%end
+#%until 3.3
+{: since="3.2.9"}
+#%end
 
 例外が発生したときの応答の大きさの上限(バイト数)を返します。
 
