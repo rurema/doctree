@@ -84,6 +84,8 @@ URI.parse(uri_str) + path + ...
 
 - **raise** `URI::InvalidURIError` -- パースに失敗した場合に発生します。
 
+- **raise** `URI::BadURIError` -- `uri_str` と `path` の先頭がどちらも相対 URI の場合に発生します。
+
 ```text title="例"
 require 'uri'
 p URI.join('http://www.ruby-lang.org/', '/ja/man-1.6/')
@@ -169,7 +171,7 @@ p Hash[ary]           # => {"a"=>"2", "b"=>"3"}
 
 - **param** `str` -- デコード対象の文字列
 - **param** `enc` -- エンコーディング
-- **raise** `ArgumentError` -- str のフォーマットが不正である場合に発生します
+- **raise** `ArgumentError` -- `str` が ASCII 文字以外を含む場合に発生します
 - **SEE** [m:URI.decode_www_form_component], [m:URI.encode_www_form]
 
 ### def URI.decode_www_form_component(str, enc=Encoding::UTF_8) -> String
@@ -301,7 +303,10 @@ klass を、scheme という文字列で表される URI のスキームに対�
 - **param** `scheme` -- 登録するスキーム名を文字列で指定します。
 - **param** `klass` -- scheme に対応させるクラスを指定します。
 - **return** -- 引数 klass をそのまま返します。
-- **raise** `ArgumentError` -- scheme を大文字にした文字列が、定数名として使えない場合に発生します。
+- **raise** `NameError` -- `scheme` を大文字にした文字列が、定数名として使えない場合に発生します。
+#%since 4.0
+- **raise** `ArgumentError` -- `scheme` が ASCII 文字以外を含む場合に発生します。
+#%end
 
 ```ruby title="例"
 require 'uri'

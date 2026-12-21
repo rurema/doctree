@@ -54,7 +54,7 @@ newuri = URI::HTTP.build([nil, "www.example.com", nil, "/path", "query", 'fragme
 
 - **raise** `URI::InvalidURIError` -- registry に nil 以外を与えた時に発生します。デフォルトでは引数の正当性は、これ以外 検査しません。
 
-- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
+- **raise** `URI::InvalidComponentError` -- `arg_check` が真で、各要素が適合しない場合に発生します。
 
 ## Instance Methods
 
