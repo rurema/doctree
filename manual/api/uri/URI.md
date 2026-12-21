@@ -298,7 +298,17 @@ p URI.for('foo', *values, default: URI::HTTP)
 
 klass を、scheme という文字列で表される URI のスキームに対応するクラスとして登録します。
 
-以後、この scheme を使って [m:URI.parse] や [m:URI.for] を呼び出すと、klass のインスタンスが生成されるようになります。scheme を大文字にした文字列は、Ruby の定数名として有効なものでなければなりません。
+以後、この scheme を使って [m:URI.parse] や [m:URI.for] を呼び出すと、klass のインスタンスが生成されるようになります。
+
+#%since 4.0
+`scheme` を大文字にした文字列は、`+`・`-`・`.` を含められることを除けば、Ruby の定数名として有効なものでなければなりません。
+#%end
+#%version 3.2...4.0
+`scheme` を大文字にした文字列は、Ruby の定数名として有効なものでなければなりません。そのため、`+`・`-`・`.` を含むスキームは登録できません。
+#%end
+#%until 3.2
+Ruby 3.1.3 以前では、`scheme` は大文字にされないので、`scheme` そのものが Ruby の定数名として有効なもの(大文字で始まる文字列)でなければなりません。Ruby 3.1.4 以降では、`scheme` を大文字にした文字列が定数名として有効であれば登録できます。どちらの場合も、`+`・`-`・`.` を含むスキームは登録できません。
+#%end
 
 - **param** `scheme` -- 登録するスキーム名を文字列で指定します。
 - **param** `klass` -- scheme に対応させるクラスを指定します。
@@ -312,6 +322,11 @@ klass を、scheme という文字列で表される URI のスキームに対�
 require 'uri'
 p URI.register_scheme('MS_SEARCH', URI::Generic) # => URI::Generic
 p URI.scheme_list['MS_SEARCH']                   # => URI::Generic
+#%since 4.0
+
+URI.register_scheme('COAP+TCP', URI::Generic)
+p URI.scheme_list['COAP+TCP']                    # => URI::Generic
+#%end
 ```
 
 - **SEE** [m:URI.scheme_list]
