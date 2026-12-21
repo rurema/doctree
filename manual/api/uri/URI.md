@@ -56,7 +56,7 @@ p URI.split("http://www.ruby-lang.org/")
 require 'uri'
 p uri = URI.parse("http://www.ruby-lang.org/")
 
-# => #<URI::HTTP:0x201002a6 URL:http://www.ruby-lang.org/>
+# => #<URI::HTTP http://www.ruby-lang.org/>
 p uri.scheme    # => "http"
 p uri.host      # => "www.ruby-lang.org"
 p uri.port      # => 80
@@ -89,7 +89,7 @@ URI.parse(uri_str) + path + ...
 ```text title="例"
 require 'uri'
 p URI.join('http://www.ruby-lang.org/', '/ja/man-1.6/')
-=> #<URI::HTTP:0x2010017a URL:http://www.ruby-lang.org/ja/man-1.6/>
+=> #<URI::HTTP http://www.ruby-lang.org/ja/man-1.6/>
 ```
 
 ### def URI.extract(str)                               -> [String]

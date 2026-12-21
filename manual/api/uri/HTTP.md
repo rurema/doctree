@@ -27,7 +27,7 @@ newuri = URI::HTTP.build({:host => 'www.example.com', :path => '/foo/bar'})
 newuri = URI::HTTP.build([nil, "www.example.com", nil, "/path", "query", 'fragment'])
 ```
 
-### def URI::HTTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false)     -> URI::HTTP
+### def URI::HTTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = URI::DEFAULT_PARSER, arg_check = false)     -> URI::HTTP
 
 汎用的な構成要素から URI::HTTP オブジェクトを生成します。build
 と異なり、デフォルトでは引数の正当性を検査しません。
@@ -49,6 +49,8 @@ newuri = URI::HTTP.build([nil, "www.example.com", nil, "/path", "query", 'fragme
 - **param** `query` -- 構成要素を表す文字列を与えます。
 
 - **param** `fragment` -- 構成要素を表す文字列を与えます。
+
+- **param** `parser` -- 内部で使用する URI パーサを与えます。
 
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しな い場合は例外 URI::InvalidComponentError が起ります。
 

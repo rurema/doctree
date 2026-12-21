@@ -48,7 +48,7 @@ URI::Generic クラスでは false です。
 ### def URI::Generic.build2(hash)    -> URI::Generic
 
 URI::Generic.build と同じですが、例外 URI::InvalidComponentError
-が発生した場合に、引数の各要素を URI.escape して再度 build を試みます。
+が発生した場合に、引数の各要素をエスケープして再度 build を試みます。
 
 - **param** `ary` -- 構成要素を表す文字列の配列を与えます。要素は以下の順です。
   ```text
@@ -90,7 +90,7 @@ URI::Generic.build と同じですが、例外 URI::InvalidComponentError
 
 - **param** `port` -- 構成要素を表す文字列を与えます。
 
-- **param** `registry` -- 構成要素を表す文字列を与えます。
+- **param** `registry` -- nil を与えます。
 
 - **param** `path` -- 構成要素を表す文字列を与えます。
 
@@ -143,6 +143,10 @@ self.class.component を返します。
 
 自身の userinfo を設定します。
 
+#%since 3.2
+Ruby 3.2.10、3.3.10、3.4.7 以降では、`s` に password を含めなかった場合、設定済みの password は破棄されます。
+
+#%end
 - **param** `s` -- 自身の userinfo を "username" か "username:password" という形式の文字列、あるいは
          [username, password] という形式の文字列の配列で指定します。
 
@@ -157,7 +161,11 @@ u.userinfo = 'hoge-san:jfae82kj'
 p u.to_s                             # => "http://hoge-san:jfae82kj@example.com/"
   
 u.userinfo = 'oreore'
+#%since 4.0
+p u.to_s                             # => "http://oreore@example.com/"
+#%else
 p u.to_s                             # => "http://oreore:jfae82kj@example.com/"
+#%end
 
 u.userinfo = ['you', 'akakfd']
 p u.to_s                             # => "http://you:akakfd@example.com/"
@@ -214,9 +222,9 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 - **SEE** [m:URI::Generic#hostname=]
 
-### def port     -> String | nil
+### def port     -> Integer | nil
 
-自身の port を文字列で返します。設定されていない場合は nil を返します。
+自身の port を整数で返します。設定されていない場合は nil を返します。
 
 ### def port=(s)
 
@@ -262,9 +270,9 @@ p u.to_s                  # => "http://[::1]/bar"
 
 - **raise** `URI::InvalidURIError` -- opaque と host を同時に設定した場合に発生します。
 
-### def registry    -> String | nil
+### def registry    -> nil
 
-自身の registry を文字列で返します。設定されていない場合は nil を返します。
+常に nil を返します。
 
 ### def registry=(s)
 
@@ -376,9 +384,10 @@ p URI('http://example.com/').relative?    # => false
 p URI('./').relative?                     # => true
 ```
 
-### def merge!(rel)    -> self
+### def merge!(rel)    -> self | nil
 
 与えられたパス rel を自身へ連結します。
+連結しても自身が変化しなかった場合は nil を返します。
 
 [rfc:2396] の Section 5.2 の仕様に従います。
 rel が文字列の場合は URI.parse(rel) によって、URI に変換してから連結します。
@@ -391,7 +400,7 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 require 'uri'
 u = URI('http://example.com/')
 u.merge!('/foo/bar.html')
-p u.to_s                                   # => http://example.com/foo/bar.html
+p u.to_s                                   # => "http://example.com/foo/bar.html"
 ```
 
 ### def merge(rel)     -> URI::Generic
@@ -409,12 +418,12 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 ```ruby title="例"
 require 'uri'
 p URI('http://example.com/') + '/foo/bar.html'
-# => #<URI::HTTP:0x201001c0 URL:http://example.com/foo/bar.html>
-p URI('http://a/b/c/d;p?q').merge('?y')             # => #<URI::HTTP:0xb7ca2e2c URL:http://a/b/c/d;p?y>
-p URI('http://a/b/c/d;p?q').merge('/./g')           # => #<URI::HTTP:0xb7ca2738 URL:http://a/g>
-p URI('http://a/b/c/d;p?q').merge('/../g')          # => #<URI::HTTP:0xb7ca2008 URL:http://a/g>
-p URI('http://a/b/c/d;p?q').merge('../../../g')     # => #<URI::HTTP:0xb7ca1888 URL:http://a/g>
-p URI('http://a/b/c/d;p?q').merge('../../../../g')  # => #<URI::HTTP:0xb7ca10a4 URL:http://a/g>
+# => #<URI::HTTP http://example.com/foo/bar.html>
+p URI('http://a/b/c/d;p?q').merge('?y')             # => #<URI::HTTP http://a/b/c/d;p?y>
+p URI('http://a/b/c/d;p?q').merge('/./g')           # => #<URI::HTTP http://a/g>
+p URI('http://a/b/c/d;p?q').merge('/../g')          # => #<URI::HTTP http://a/g>
+p URI('http://a/b/c/d;p?q').merge('../../../g')     # => #<URI::HTTP http://a/g>
+p URI('http://a/b/c/d;p?q').merge('../../../../g')  # => #<URI::HTTP http://a/g>
 ```
 
 ### def route_from(src)    -> URI::Generic
@@ -429,7 +438,7 @@ p URI('http://a/b/c/d;p?q').merge('../../../../g')  # => #<URI::HTTP:0xb7ca10a4 
 ```ruby title="例"
 require 'uri'
 p URI('http://example.com/foo/bar.html') - 'http://example.com/'
-# => #<URI::Generic:0x20100256 URL:foo/bar.html>
+# => #<URI::Generic foo/bar.html>
 ```
 
 ### def route_to(dst)     -> URI::Generic
@@ -444,7 +453,7 @@ p URI('http://example.com/foo/bar.html') - 'http://example.com/'
 require 'uri'
 p URI('http://example.com/').route_to('http://example.com/foo/bar.html')
   
-# => #<URI::Generic:0x20100198 URL:foo/bar.html>
+# => #<URI::Generic foo/bar.html>
 ```
 
 ### def normalize     -> URI::Generic
@@ -473,7 +482,7 @@ p URI('http://example.com/').to_s # => "http://example.com/"
 
 ### def ==(uri)    -> bool
 
-引数に指定した URI (文字列またはURIオブジェクト)との一致判定を行います。URI は正規化して比較されます。
+引数に指定した URI オブジェクトとの一致判定を行います。URI は正規化して比較されます。
 
 - **param** `uri` -- 比較したい URI を URI オブジェクトで指定します。
 
@@ -504,14 +513,14 @@ p uri.select(:userinfo, :host, :path)
 
 引数 oth をパースして [パース後の oth, self] の配列を返します。
 
-- **param** `oth` -- [c:URI] オブジェクトか文字列を指定します。
+- **param** `oth` -- URI を表す文字列を指定します。
 
 ```ruby title="例"
 require 'uri'
 
 uri = URI("http://my.example.com")
 p uri.coerce("http://foo.com")
-# => [#<URI::HTTP:0x00000000bcb028 URL:http://foo.com/>, #<URI::HTTP:0x00000000d92178 URL:http://my.example.com>]
+# => [#<URI::HTTP http://foo.com>, #<URI::HTTP http://my.example.com>]
 ```
 
 ### def parser -> URI::Parser

@@ -25,7 +25,7 @@ URI (Uniform Resource Identifier) のためのライブラリです。
 
 与えられた URI から該当する [c:URI::Generic] のサブクラスのインスタンスを生成して返します。scheme が指定されていない場合は、[c:URI::Generic] オブジェクトを返します。
 
-- **param** `uri_str` -- パースしたい URI を文字列として与えます。
+- **param** `uri_str` -- パースしたい URI を文字列として与えます。URI オブジェクトを与えた場合は、それをそのまま返します。
 
 - **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
 
