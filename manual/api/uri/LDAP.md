@@ -35,7 +35,7 @@ p URI::LDAP.build(["example.com", "1", "/a", "b", "c", "d", "e=f"]).to_s
 # => "ldap://example.com:1/a?b?c?d?e=f"
 ```
 
-### def URI::LDAP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false)   -> URI::LDAP
+### def URI::LDAP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = URI::DEFAULT_PARSER, arg_check = false)   -> URI::LDAP
 
 汎用的な構成要素から URI::LDAP オブジェクトを生成します。
 build と異なり、デフォルトでは引数の正当性を検査しません。
@@ -58,6 +58,8 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 
 - **param** `fragment` -- 構成要素を表す文字列を与えます。
 
+- **param** `parser` -- 内部で使用する URI パーサを与えます。
+
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しない場合は例外 URI::InvalidComponentError が起ります。
 
 - **raise** `URI::InvalidURIError` -- `registry` または `fragment` に nil 以外を与えた場合に発生します。
@@ -76,9 +78,9 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 
 - **param** `s` -- 自身の Distinguished Name を文字列で指定します。
 
-### def attributes    -> String
+### def attributes    -> String | nil
 
-自身の Attribute を文字列で返します。
+自身の Attribute を文字列で返します。設定されていない場合は nil を返します。
 
 ### def attributes=(s)
 
@@ -86,9 +88,9 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 
 - **param** `s` -- 自身の Attribute を文字列で設定します。
 
-### def scope    -> String
+### def scope    -> String | nil
 
-自身の Scope を文字列で返します。
+自身の Scope を文字列で返します。設定されていない場合は nil を返します。
 
 ### def scope=(s)
 
@@ -96,9 +98,9 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 
 - **param** `s` -- 自身の Scope を文字列で設定します。
 
-### def filter    -> String
+### def filter    -> String | nil
 
-自身の filter を文字列で返します。
+自身の filter を文字列で返します。設定されていない場合は nil を返します。
 
 ### def filter=(s)
 
@@ -106,9 +108,9 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 
 - **param** `s` -- 自身の filter を文字列で設定します。
 
-### def extensions    -> String
+### def extensions    -> String | nil
 
-自身の extensions を文字列で返します。
+自身の extensions を文字列で返します。設定されていない場合は nil を返します。
 
 ### def extensions=(s)
 

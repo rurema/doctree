@@ -27,7 +27,7 @@ mailto URI を表すクラスです。[RFC:2368]。
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数に対して発生します。
 
-### def URI::MailTo.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false)    -> URI::MailTo
+### def URI::MailTo.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = URI::DEFAULT_PARSER, arg_check = false)    -> URI::MailTo
 
 汎用的な構成要素から URI::MailTo オブジェクトを生成します。
 build と異なり、デフォルトでは引数の正当性を検査しません。
@@ -49,6 +49,8 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 - **param** `query` -- 構成要素を表す文字列を与えます。
 
 - **param** `fragment` -- 構成要素を表す文字列を与えます。
+
+- **param** `parser` -- 内部で使用する URI パーサを与えます。
 
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しない場合は例外 URI::InvalidComponentError が起ります。
 
@@ -79,12 +81,12 @@ p URI("mailto:nospam@example.com").to     # => "nospam@example.com"
 require 'uri'
 m = URI("mailto:nospam@example.com")
 m.to = "nospaaaam@example.com"
-p m                                        # => #<URI::MailTo:0xb7bf0614 URL:mailto:nospaaaam@example.com>
+p m                                        # => #<URI::MailTo mailto:nospaaaam@example.com>
 ```
 
 ### def headers        -> [[String]]
 
-自身のヘッダーを文字列の配列の配列として設定します。
+自身のヘッダーを文字列の配列の配列として返します。
 
 ```ruby title="例"
 require 'uri'
@@ -103,7 +105,8 @@ p m.headers # => [["subject", "subscribe"], ["cc", "myaddr"]]
 ```ruby title="例"
 require 'uri'
 m = URI("mailto:nospam@example.com")
-m.headers =  URI.escape("subject=hello hello")
+m.headers = "subject=hello%20hello"
+p m.to_s # => "mailto:nospam@example.com?subject=hello%20hello"
 ```
 
 ### def to_mailtext      -> String
@@ -116,7 +119,7 @@ require 'uri'
 p mailto = URI("mailto:ruby-list@ruby-lang.org?subject=subscribe&cc=myaddr")
 print mailto.to_mailtext
 
-=> #<URI::MailTo:0x20104a0e URL:mailto:ruby-list@ruby-lang.org?subject=subscribe&cc=myaddr>
+=> #<URI::MailTo mailto:ruby-list@ruby-lang.org?subject=subscribe&cc=myaddr>
    To: ruby-list@ruby-lang.org
    Subject: subscribe
    Cc: myaddr

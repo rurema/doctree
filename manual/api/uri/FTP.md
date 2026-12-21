@@ -16,13 +16,13 @@ FTP URI を表すクラスです。
 ```ruby title="例"
 require 'uri'
 p URI::FTP.build([nil, "www.example.com", 10020, "/path",  'a'])
-# => #<URI::FTP:0x201c4f9c URL:ftp://www.example.com:10020/path;type=a>
+# => #<URI::FTP ftp://www.example.com:10020/%2Fpath;type=a>
   
 p URI::FTP.build({:host => "www.example.com", :path => "/path",  :typecode => 'a'})
-# => #<URI::FTP:0x201bd9cc URL:ftp://www.example.com/path;type=a>
+# => #<URI::FTP ftp://www.example.com/%2Fpath;type=a>
   
 p URI::FTP.build([nil, 'example.com', nil, '/foo', 'i']).to_s
-# => 'ftp://example.com/%2Ffoo;type=i'
+# => "ftp://example.com/%2Ffoo;type=i"
 ```
 
 - **param** `ary` -- 構成要素を表す文字列の配列を与えます。要素は
@@ -44,7 +44,7 @@ p URI::FTP.build([nil, 'example.com', nil, '/foo', 'i']).to_s
 
 - **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。typecode に定められた以外の文字を与えた場合にも発生します。
 
-### def URI::FTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false)    -> URI::FTP
+### def URI::FTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, parser = nil, arg_check = false)    -> URI::FTP
 
 汎用的な構成要素から URI::FTP オブジェクトを生成します。build
 と異なり、デフォルトでは引数の正当性を検査しません。
@@ -53,7 +53,7 @@ p URI::FTP.build([nil, 'example.com', nil, '/foo', 'i']).to_s
 require 'uri'
 p ftp = URI("ftp://ftp.ruby-lang.org/pub/ruby/;type=d")
 p ftp.typecode
-# => #<URI::FTP:0x2010029c URL:ftp://ftp.ruby-lang.org/pub/ruby/;type=d>
+# => #<URI::FTP ftp://ftp.ruby-lang.org/pub/ruby/;type=d>
 # => "d"
 ```
 
@@ -74,6 +74,8 @@ p ftp.typecode
 - **param** `query` -- 構成要素を表す文字列を与えます。
 
 - **param** `fragment` -- 構成要素を表す文字列を与えます。
+
+- **param** `parser` -- 内部で使用する URI パーサを与えます。
 
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しな い場合は例外 URI::InvalidComponentError が起ります。
 
