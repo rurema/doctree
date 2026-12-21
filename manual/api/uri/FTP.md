@@ -42,9 +42,7 @@ p URI::FTP.build([nil, 'example.com', nil, '/foo', 'i']).to_s
             "d" はディレクトリを表します。"a" がテキストで、"i" がバイナリなのは、
             それぞれのデータタイプがFTPのプロトコルで ASCII と IMAGE と呼ばれていたためです。
 
-- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
-
-- **raise** `ArgumentError` -- typecode に定められた以外の文字を与えると発生します。
+- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。typecode に定められた以外の文字を与えた場合にも発生します。
 
 ### def URI::FTP.new(scheme, userinfo, host, port, registry, path, opaque, query, fragment, arg_check = false)    -> URI::FTP
 
@@ -79,9 +77,9 @@ p ftp.typecode
 
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しな い場合は例外 URI::InvalidComponentError が起ります。
 
-- **raise** `URI::InvalidURIError` -- registry に nil 以外を与えた時に発生します。引数の正当性は、これ以外 デフォルトでは検査しません。
+- **raise** `URI::InvalidURIError` -- `registry` に nil 以外を与えた時、または `path` に nil を与えた時に発生します。引数の正当性は、これ以外 デフォルトでは検査しません。
 
-- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
+- **raise** `URI::InvalidComponentError` -- `arg_check` が真で、各要素が適合しない場合に発生します。
 
 ### def URI::FTP.new2(user, password, host, port, path, typecode = nil, arg_check = true)    -> URI::FTP
 
@@ -119,4 +117,4 @@ URI::FTP オブジェクトを生成して返します。
 
 - **param** `t` -- ファイル転送のタイプを文字列で指定します。"a" はテキスト、"i" はバイナリ、"d" はディレクトリを表します。
 
-- **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
+- **raise** `URI::InvalidComponentError` -- 不正な引数 `t` に対して発生します。

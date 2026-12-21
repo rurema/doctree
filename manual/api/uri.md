@@ -27,7 +27,11 @@ URI (Uniform Resource Identifier) のためのライブラリです。
 
 - **param** `uri_str` -- パースしたい URI を文字列として与えます。
 
+- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
+
 - **raise** `URI::InvalidURIError` -- パースに失敗した場合に発生します。
+
+- **raise** `ArgumentError` -- `uri_str` が文字列でも URI オブジェクトでもない場合に発生します。
 
 - **SEE** [m:URI.parse]
 

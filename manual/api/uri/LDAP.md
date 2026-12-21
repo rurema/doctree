@@ -60,9 +60,9 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しない場合は例外 URI::InvalidComponentError が起ります。
 
-- **raise** `URI::InvalidURIError` -- use_registry が偽のとき、registry が与えられると発生します。
+- **raise** `URI::InvalidURIError` -- `registry` または `fragment` に nil 以外を与えた場合に発生します。
 
-- **raise** `URI::InvalidComponentError` -- 各要素が適合しない場合に発生します。
+- **raise** `URI::InvalidComponentError` -- `arg_check` が真で、各要素が適合しない場合に発生します。
 
 ## Instance Methods
 

@@ -104,7 +104,9 @@ URI::Generic.build と同じですが、例外 URI::InvalidComponentError
 
 - **param** `arg_check` -- 真が与えられた場合は、各引数が字句規則に適合しているか否かを検査します。適合しない場合は例外 URI::InvalidComponentError が起ります。
 
-- **raise** `URI::InvalidURIError` -- use_registry が偽のとき、registry が与えられると発生します。
+- **raise** `URI::InvalidURIError` -- `registry` に nil 以外を与えた場合に発生します。
+
+- **raise** `URI::InvalidComponentError` -- `arg_check` が真で、各要素が適合しない場合に発生します。
 
 ## Instance Methods
 
@@ -146,7 +148,7 @@ self.class.component を返します。
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- userinfo と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と userinfo を同時に設定した場合に発生します。
 
 ```ruby title="例"
 require 'uri'
@@ -176,7 +178,7 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- user と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と user を同時に設定した場合に発生します。
 
 ### def password    -> String | nil
 
@@ -192,7 +194,7 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- userinfo と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と password を同時に設定した場合に発生します。また、user が設定されていないのに password を設定した場合に発生します。
 
 ### def host    -> String | nil
 
@@ -208,7 +210,7 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- host と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と host を同時に設定した場合に発生します。
 
 - **SEE** [m:URI::Generic#hostname=]
 
@@ -224,7 +226,7 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- port と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と port を同時に設定した場合に発生します。
 
 ### def hostname -> String | nil
 
@@ -258,7 +260,7 @@ p u.to_s                  # => "http://[::1]/bar"
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
 
-- **raise** `URI::InvalidURIError` -- host と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と host を同時に設定した場合に発生します。
 
 ### def registry    -> String | nil
 
@@ -266,13 +268,11 @@ p u.to_s                  # => "http://[::1]/bar"
 
 ### def registry=(s)
 
-自身の registry を設定します。
+registry は設定できません。呼び出すと常に例外 [c:URI::InvalidURIError] が発生します。
 
 - **param** `s` -- 自身の registry を表す文字列を指定します。
 
-- **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
-
-- **raise** `URI::InvalidURIError` -- server 部と registry を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- 常に発生します。
 
 ### def path     -> String | nil
 
@@ -312,9 +312,7 @@ p URI('http://example.com/?hoge').query   # => "hoge"
 
 - **param** `s` -- 自身の query を表す文字列を指定します。
 
-- **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
-
-- **raise** `URI::InvalidURIError` -- opaque と query を同時に設定した場合に発生します。
+- **raise** `URI::InvalidURIError` -- opaque と query を同時に設定した場合に発生します。また、`s` に `%zz` のように `%` の直後の 2 文字がどちらも 16 進数字でない並びが含まれる場合に発生します。
 
 ### def opaque     -> String | nil
 
@@ -353,8 +351,6 @@ p u.fragment                                # => "frgmt"
 
 - **param** `s` -- 自身の fragment を表す文字列を指定します。
 
-- **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
-
 ### def hierarchical?    -> bool
 
 自身に path が設定されているなら true を返します。そうでない場合は false を返します。
@@ -389,6 +385,8 @@ rel が文字列の場合は URI.parse(rel) によって、URI に変換して�
 
 - **param** `rel` -- 連結したいパスを文字列か URI オブジェクトで与えます。
 
+- **raise** `URI::BadURIError` -- 自身と `rel` がどちらも相対 URI の場合に発生します。
+
 ```ruby title="例"
 require 'uri'
 u = URI('http://example.com/')
@@ -405,6 +403,8 @@ p u.to_s                                   # => http://example.com/foo/bar.html
 rel が文字列の場合は URI.parse(rel) によって、URI に変換してから連結します。
 
 - **param** `rel` -- 連結したいパスを文字列か URI オブジェクトで与えます。
+
+- **raise** `URI::BadURIError` -- 自身と `rel` がどちらも相対 URI の場合に発生します。
 
 ```ruby title="例"
 require 'uri'
@@ -424,6 +424,8 @@ p URI('http://a/b/c/d;p?q').merge('../../../../g')  # => #<URI::HTTP:0xb7ca10a4 
 
 - **param** `src` -- 自身の相対パスを算出するための、ルートとなる Absolute URI を与えます。
 
+- **raise** `URI::BadURIError` -- 自身または `src` が相対 URI の場合に発生します。
+
 ```ruby title="例"
 require 'uri'
 p URI('http://example.com/foo/bar.html') - 'http://example.com/'
@@ -435,6 +437,8 @@ p URI('http://example.com/foo/bar.html') - 'http://example.com/'
 自身から dst への相対パスを返します。
 
 - **param** `dst` -- URI を文字列かURIオブジェクトで与えます。
+
+- **raise** `URI::BadURIError` -- 自身または `dst` が相対 URI の場合に発生します。
 
 ```ruby title="例"
 require 'uri'
@@ -486,6 +490,8 @@ p u1 == u2                                  # => true
 
 - **param** `components` -- 構成要素名をシンボルで指定します。
 
+- **raise** `ArgumentError` -- 自身の構成要素でない名前を `components` に指定した場合に発生します。
+
 ```ruby title="例"
 require 'uri'
   
@@ -526,7 +532,7 @@ HTTP_PROXY(環境変数が大文字小文字を区別しない場合は http_pro
 
 - **param** `env` -- 環境変数 [c:ENV] の代わりに参照するオブジェクトを指定します。
 
-- **raise** `BadURIError` -- selfが相対URIであった場合に発生します。
+- **raise** `URI::BadURIError` -- selfが相対URIであった場合に発生します。
 
 - **SEE** [c:ENV]
 
