@@ -120,3 +120,40 @@ URI::FTP オブジェクトを生成して返します。
 - **param** `t` -- ファイル転送のタイプを文字列で指定します。"a" はテキスト、"i" はバイナリ、"d" はディレクトリを表します。
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 `t` に対して発生します。
+
+## Constants
+
+### const COMPONENT -> [Symbol]
+
+[c:URI::FTP] で利用可能なコンポーネントの一覧です。
+
+```ruby title="例"
+require 'uri'
+p URI::FTP::COMPONENT # => [:scheme, :userinfo, :host, :port, :path, :typecode]
+```
+
+### const DEFAULT_PORT -> Integer
+
+デフォルトのポート (21) です。
+
+### const TYPECODE -> [String]
+
+typecode として指定できる文字列の配列です。
+
+  - "a" は、テキストファイル(FTP コマンドが ASCII)を表します。
+  - "i" は、バイナリファイル(FTP コマンドが IMAGE)を表します。
+  - "d" は、ディレクトリの内容を表示することを表します。
+
+```ruby title="例"
+require 'uri'
+p URI::FTP::TYPECODE # => ["a", "i", "d"]
+```
+
+### const TYPECODE_PREFIX -> String
+
+URI の中で typecode の前に置かれる文字列(`";type="`)です。
+
+```ruby title="例"
+require 'uri'
+p URI::FTP::TYPECODE_PREFIX # => ";type="
+```

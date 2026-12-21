@@ -117,3 +117,42 @@ build と異なり、デフォルトでは引数の正当性を検査しませ�
 自身の extensions を文字列で設定します。
 
 - **param** `s` -- 自身の extensions を文字列で設定します。
+
+## Constants
+
+### const COMPONENT -> [Symbol]
+
+[c:URI::LDAP] で利用可能なコンポーネントの一覧です。
+
+```ruby title="例"
+require 'uri'
+p URI::LDAP::COMPONENT
+# => [:scheme, :host, :port, :dn, :attributes, :scope, :filter, :extensions]
+```
+
+### const DEFAULT_PORT -> Integer
+
+デフォルトのポート (389) です。
+
+### const SCOPE -> [String]
+
+検索の起点に対する範囲として指定できる文字列の配列です。
+
+```ruby title="例"
+require 'uri'
+p URI::LDAP::SCOPE # => ["one", "sub", "base"]
+```
+
+- **SEE** [m:URI::LDAP::SCOPE_BASE], [m:URI::LDAP::SCOPE_ONE], [m:URI::LDAP::SCOPE_SUB]
+
+### const SCOPE_BASE -> String
+
+範囲として、起点となる Base DN だけを指定する `"base"` です。
+
+### const SCOPE_ONE -> String
+
+範囲として、Base DN の 1 つ下のレベルを指定する `"one"` です。Base DN 自身と、それより下のエントリは含みません。
+
+### const SCOPE_SUB -> String
+
+範囲として、サブツリー(すべてのレベルのすべてのエントリ)を指定する `"sub"` です。
