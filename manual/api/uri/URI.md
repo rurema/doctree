@@ -106,6 +106,10 @@ p URI.join('http://www.ruby-lang.org/', '/ja/man-1.6/')
 このときは nil を返します。
 
 このメソッドは Ruby 2.2 から obsolete です。
+警告を有効にして呼び出すと、警告が出力されます。
+#%since 3.4
+代わりに `URI::RFC2396_PARSER.extract(str)` のように、[m:URI::RFC2396_PARSER] の [m:URI::RFC2396_Parser#extract] を使ってください。
+#%end
 
 - **param** `str` -- 文字列を与えます。
 
@@ -134,6 +138,10 @@ schemes を与えた場合は、そのスキームの URI にのみマッチす�
 また、有効なURIではない文字列(たとえば"http://") にもマッチするため、有効なURIかどうかは必要に応じて別途検査してください。
 
 このメソッドは Ruby 2.2 から obsolete です。
+警告を有効にして呼び出すと、警告が出力されます。
+#%since 3.4
+代わりに `URI::RFC2396_PARSER.make_regexp` のように、[m:URI::RFC2396_PARSER] の [m:URI::RFC2396_Parser#make_regexp] を使ってください。
+#%end
 
 - **param** `schemes` -- マッチさせたいスキームを、文字列の配列として与えます。
 
@@ -356,12 +364,18 @@ p URI.scheme_list['MS_SEARCH']                   # => URI::Generic
 
 ```ruby title="例"
 require 'uri'
-p URI.scheme_list
-#%since 3.4
-# => {"HTTPS" => URI::HTTPS, "LDAP" => URI::LDAP, "FILE" => URI::File, "FTP" => URI::FTP, "LDAPS" => URI::LDAPS, "MAILTO" => URI::MailTo, "WS" => URI::WS, "WSS" => URI::WSS, "HTTP" => URI::HTTP}
+p URI.scheme_list.keys.sort
+#%since 3.2
+# => ["FILE", "FTP", "HTTP", "HTTPS", "LDAP", "LDAPS", "MAILTO", "WS", "WSS"]
 #%else
-#=>{"HTTPS"=>URI::HTTPS, "LDAP"=>URI::LDAP, "FILE"=>URI::File, "FTP"=>URI::FTP, "LDAPS"=>URI::LDAPS, "MAILTO"=>URI::MailTo, "WS"=>URI::WS, "WSS"=>URI::WSS, "HTTP"=>URI::HTTP}
+#%since 3.1
+# => ["FILE", "FTP", "HTTP", "HTTPS", "LDAP", "LDAPS", "MAILTO", "WS"]
+#%else
+# => ["FILE", "FTP", "HTTP", "HTTPS", "LDAP", "LDAPS", "MAILTO"]
 #%end
+#%end
+p URI.scheme_list["HTTP"]
+# => URI::HTTP
 ```
 
 #%since 3.1
@@ -448,10 +462,15 @@ p URI.encode_uri_component('Ruby is fun+test') # => "Ruby%20is%20fun%2Btest"
 URIとして指定できない文字にマッチする正規表現
 
 ```text
-/[^-_.!~*'()a-zA-Z\d;\/?:@&=+$,\[\]]/n
+/[^\-_.!~*'()a-zA-Z\d;\/?:@&=+$,\[\]]/
 ```
 
 です。
+
+#%since 3.4
+この定数は obsolete です。警告を有効にして参照すると、警告が出力されます。代わりに `URI::RFC2396_PARSER.regexp[:UNSAFE]` を使ってください。
+
+#%end
 
 ### const DEFAULT_PARSER -> URI::RFC2396_Parser | URI::RFC3986_Parser
 
