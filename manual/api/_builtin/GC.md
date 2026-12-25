@@ -19,18 +19,44 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 
 #### チューニングのための環境変数 {#tuning_gc}
 
+#%until 3.3
 - RUBY_GC_HEAP_INIT_SLOTS (default: 10000) - 最初に確保されるスロット数。
+#%end
+#%version 3.3...4.1
+- RUBY_GC_HEAP_n_INIT_SLOTS (default: 10000) - n 番のサイズプールに最初に確保されるスロット数。n は 0 から 4 まで。
+   Ruby 3.3 で `RUBY_GC_HEAP_INIT_SLOTS` はこの変数に置き換えられ、指定しても無視される。
+#%end
+#%since 4.1
+- RUBY_GC_HEAP_INIT_BYTES (default: 2621440 = 2560KB) - main [c:Ractor] の各サイズプールに最初に確保する大きさ(バイト数)。
+   末尾に `k`、`m`、`g` を付けて指定することもできる。
+   Ruby 4.1 で `RUBY_GC_HEAP_INIT_SLOTS` と `RUBY_GC_HEAP_n_INIT_SLOTS` はこの変数に置き換えられ、指定しても無視される。
+- RUBY_GC_RACTOR_HEAP_INIT_BYTES (default: 262144 = 256KB) - main 以外の [c:Ractor] の各サイズプールの初期の大きさ(バイト数)。
+   末尾に `k`、`m`、`g` を付けて指定することもできる。
+   この値は Ractor が存続する間の下限でもある。下回っているサイズプールは GC を実行せずに拡張され、GC もこの大きさに相当する空きは解放せずに再利用のために残す。
+   少数の長寿命な Ractor を使うプログラムでは、大きくする(たとえば `4M`)とよい。
+   ただし main 以外のすべての Ractor のすべてのサイズプールに適用されるため、メモリ使用量は増える。
+#%end
 - RUBY_GC_HEAP_FREE_SLOTS (default: 4096) - GC後、必ずこの数の空きスロット数が確保される。
    つまりGC後に空きスロットが足りなければ新たなページを確保し、空きスロット数を増やす。
 - RUBY_GC_HEAP_GROWTH_FACTOR (default: 1.8) - Rubyではスロットを増やすための
    メモリ確保をするたびに確保するサイズをこの係数で大きくする。
    つまり全スロット数は指数的に増大する。これは動かしているRubyプログラムが
    必要とするスロット数に速やかに到達するための仕組みである。
+#%until 4.1
 - RUBY_GC_HEAP_GROWTH_MAX_SLOTS (default: 0) -
    RUBY_GC_HEAP_GROWTH_FACTORで説明したようにRubyではスロットのためのメモリ確保のサイズを
    指数的に大きくしていくが、その上限を決める値。0は上限なしを意味する。
    この値を指定すると、スロット数が特定の値を越えると指数的ではなく線形的に
    スロット数が増大する。
+#%end
+#%since 4.1
+- RUBY_GC_HEAP_GROWTH_MAX_BYTES (default: 0) -
+   RUBY_GC_HEAP_GROWTH_FACTORで説明したようにRubyではスロットのためのメモリ確保のサイズを
+   指数的に大きくしていくが、サイズプールごとに一度に増やす大きさの上限をバイト数で決める値。0は上限なしを意味する。
+   この値を指定すると、増やす大きさが上限に達したあとは指数的ではなく線形的に
+   スロット数が増大する。
+   Ruby 4.1 で `RUBY_GC_HEAP_GROWTH_MAX_SLOTS` はこの変数に置き換えられ、指定しても無視される。
+#%end
 - RUBY_GC_HEAP_FREE_SLOTS_MIN_RATIO (Ruby 2.4 以降、default: 0.20) -
    GC後の空きスロット割合の下限。
    つまり空きスロット数の全スロット数に対する割合がこの値より小さいときは新たな
@@ -71,7 +97,15 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 
 以下の2つの環境変数はobsoleteであり、新しいものを使うことが望ましい
   - RUBY_FREE_MIN       -> RUBY_GC_HEAP_FREE_SLOTS
+#%until 3.3
   - RUBY_HEAP_MIN_SLOTS -> RUBY_GC_HEAP_INIT_SLOTS
+#%end
+#%version 3.3...4.1
+  - RUBY_HEAP_MIN_SLOTS -> RUBY_GC_HEAP_n_INIT_SLOTS
+#%end
+#%since 4.1
+  - RUBY_HEAP_MIN_SLOTS -> RUBY_GC_HEAP_INIT_BYTES
+#%end
 
 #### RUBY_GC_HEAP_GROWTH_FACTOR と RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO に関する補足説明
 
@@ -85,7 +119,12 @@ GC後に空きスロットが少ないときにどれだけの量のメモリを
     RUBY_GC_HEAP_GROWTH_FACTOR で決まるスロット数と
     RUBY_GC_HEAP_FREE_SLOTS_GOAL_RATIO で決まるスロット数の大きいほうが採用される。
 
+#%until 4.1
 当然、RUBY_GC_HEAP_GROWTH_MAX_SLOTS はこれらより優先度が高いことに注意。
+#%end
+#%since 4.1
+当然、RUBY_GC_HEAP_GROWTH_MAX_BYTES はこれらより優先度が高いことに注意。
+#%end
 
 #### malloc閾値についての説明
 
@@ -140,6 +179,9 @@ oldmalloc_increase_bytes と呼ばれる。この2つの性質は以下のよう
   - <https://web.archive.org/web/20250908211051/http://tmm1.net/ruby21-rgengc/> には
     RUBY_GC_HEAP_INIT_SLOTS や RUBY_GC_HEAP_FREE_SLOTS
     のチューニングに関する簡単な指針が書いてあって参考になる
+#%since 3.3
+    (ただし `RUBY_GC_HEAP_INIT_SLOTS` は現在の Ruby では使えない)
+#%end
   - 結局の所トライ&エラーで調整する必要がある。
 
 #### この設定を理解するための用語集
@@ -245,7 +287,9 @@ p GC.config # => {rgengc_allow_full_mark: false, implementation: "default"}
 false)。
 
 #%since 4.1
-Ruby 4.1 から、デフォルトの GC は [c:Ractor] ごとに動作し、このメソッドによる禁止状態も Ractor ごとに保持されます。
+Ruby 4.1 から、デフォルトの GC は [c:Ractor] ごとに動作し、このメソッドによる禁止状態も Ractor ごとに保持されます。返り値も呼び出した Ractor の禁止状態です。
+どれかの Ractor が禁止している間は、全 Ractor の自動 GC が止まります。禁止したすべての Ractor が [m:GC.enable] を呼び出すまで、自動 GC は再開しません。
+ただし、禁止したまま終了した Ractor の分は解除されます。
 ある Ractor で [m:GC.enable] を呼び出しても、別の Ractor が行った禁止は上書きされません。
 
 #%end
@@ -267,6 +311,7 @@ false)。
 #%since 4.1
 Ruby 4.1 から、デフォルトの GC は [c:Ractor] ごとに動作し、禁止状態も Ractor ごとに保持されます。
 このメソッドは呼び出した Ractor の禁止だけを解除し、別の Ractor が [m:GC.disable] で行った禁止は上書きしません。
+そのため、別の Ractor が禁止している間は、このメソッドを呼び出しても自動 GC は再開しません。
 
 #%end
 - **SEE** [m:GC.disable]
@@ -505,10 +550,18 @@ heap_id を指定すると、そのサイズプールの統計情報だけを返
 
 ```ruby
 # サイズプールごとの統計情報を返す
+#%since 4.1
+p GC.stat_heap.keys # => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+#%else
 p GC.stat_heap.keys # => [0, 1, 2, 3, 4]
+#%end
 
 # サイズプール 0 が扱うオブジェクトの大きさ (バイト)
+#%since 4.1
+p GC.stat_heap(0, :slot_size) # => 32
+#%else
 p GC.stat_heap(0, :slot_size) # => 40
+#%end
 ```
 
 戻り値のハッシュは処理系に依存します。これは将来変更になるかもしれません。
