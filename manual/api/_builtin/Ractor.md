@@ -9,8 +9,26 @@ since: "3.0"
 #%since 4.1
 Ruby 4.1 から、クラスやモジュールを変更できるのは、それを作成した Ractor（owner）だけになりました。
 メソッドの定義・削除、`alias`、可視性の変更、`include` / `prepend`、定数の定義・削除、クラス自身のインスタンス変数・クラス変数への書き込みなどを他の Ractor から行うと、[c:Ractor::IsolationError] が発生します。読み取りは従来どおりできます。
+また、他の Ractor が作成したクラスやモジュールを [m:Object#dup] や [m:Object#clone] で複製しようとしても [c:Ractor::IsolationError] が発生します。
 起動時や main Ractor で定義されたクラス（require したライブラリのものを含む）の owner は main Ractor なので、main 以外の Ractor からは変更できません。
 一方、Ractor が自分で作成したクラスは、shareable でない定数・インスタンス変数・クラス変数も含めて自由に使えます。[feature:22226]
+
+クラス変数は、Ruby 4.1 から、値が shareable であれば main 以外の Ractor からも読めます。
+他の Ractor が作成したクラスの、shareable でないクラス変数を読むと [c:Ractor::IsolationError] が発生します。[feature:21942]
+
+```ruby title="例: クラス変数の読み取り"
+class Config
+  @@port = 80
+  @@host = +"localhost"
+  def self.port = @@port
+  def self.host = @@host
+end
+
+p Ractor.new { Config.port }.value # => 80
+Ractor.new { Config.host }.value   # ~> Ractor::RemoteError
+```
+
+`Config.host` を呼んだ Ractor では `can not read non-shareable class variable @@host of Config, which was created by another Ractor` というメッセージの [c:Ractor::IsolationError] が発生し、[m:Ractor#value] はそれを原因とする [c:Ractor::RemoteError] を発生させます。
 
 また、Ruby 4.1 から、デフォルトの GC は Ractor ごとに動作します。各 Ractor は自分のヒープを自分のスレッドで、他の Ractor を止めずに回収します。
 全 Ractor を止めるグローバル GC は、明示的な [m:GC.start]、共有可能オブジェクトの増加、終了した Ractor のヒープの回収のときだけ行われます。詳しくは [c:GC] を参照してください。
@@ -33,6 +51,12 @@ Ractor を生成して、ブロックの評価を開始します。
 再代入されるローカル変数は、再代入がブロックより後にあっても参照できません。
 外側のローカル変数への代入、shareable でないオブジェクトを参照している外側のローカル変数の参照、`yield` があると [c:Ractor::IsolationError] が発生します。
 隔離はブロックの複製に対して行われるので、`&` で渡した [c:Proc] 自体は変更されません。
+
+`&` で [m:Method#to_proc] が作った [c:Proc] を渡した場合（`&1.method(:to_s)` など）は、そのメソッドのレシーバが shareable でなければなりません。
+レシーバが shareable でないと [c:Ractor::IsolationError] が発生します。
+トップレベルで定義したメソッドを `&method(:foo)` のように渡すと、レシーバの `main` オブジェクトは shareable でないためこの例外になります。[bug:22507]
+
+また、Ruby 4.1 から、生成した Ractor は、生成元のスレッドの fiber storage（[m:Fiber.\[\]]）と [m:Thread.handle_interrupt] の設定を引き継ぎません。
 #%else
 ブロックは外側のローカル変数を参照できません。
 外側のオブジェクトをブロックで使うには `args` で渡します。
@@ -45,6 +69,7 @@ Ractor を生成して、ブロックの評価を開始します。
 - **param** `name` -- Ractor の名前を指定します。
 #%since 4.1
 - **raise** `Ractor::IsolationError` -- ブロックが外側のローカル変数に代入している場合、再代入される外側のローカル変数や shareable でないオブジェクトを参照している外側のローカル変数を参照している場合、`yield` を使っている場合に発生します。
+- **raise** `Ractor::IsolationError` -- `&` で [m:Method#to_proc] が作った [c:Proc] を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
 #%else
 - **raise** `ArgumentError` -- ブロックが外側のローカル変数を参照している場合や、`yield` を使っている場合に発生します。
 #%end
@@ -75,6 +100,21 @@ p r.take # => 3
 #%end
 ```
 
+#%since 4.1
+
+```ruby title="例: Method#to_proc が作った Proc を渡す"
+p Ractor.new(&1.method(:to_s)).value # => "1"
+
+def foo = 1
+Ractor.new(&method(:foo)) # ~> Ractor::IsolationError
+```
+
+```ruby title="例: fiber storage は引き継がない"
+Fiber[:key] = 1
+p Ractor.new { Fiber[:key] }.value # => nil
+```
+
+#%end
 #%since 3.4
 ### def Ractor.[](sym) -> object | nil
 
@@ -118,6 +158,7 @@ obj が shareable でない場合、obj と obj が参照する shareable でな
 - **param** `copy` -- true の場合、obj を変更する代わりに obj のコピーを作成し shareable にします。
 #%since 4.1
 - **raise** `Ractor::Error` -- obj が [c:IO] のインスタンスである場合に発生します。
+- **raise** `Ractor::IsolationError` -- obj が [m:Method#to_proc] の作った [c:Proc] で、そのメソッドのレシーバが shareable でない場合に発生します。
 #%end
 
 #%since 4.1
@@ -169,10 +210,20 @@ p Ractor.receive(timeout: 0.2) # => nil
 - **param** `ports` -- 待つ対象の [c:Ractor] または [c:Ractor::Port] を指定します。
 - **param** `timeout` -- 待つ秒数を数値で指定します。nil の場合は、受信可能になるまで待ち続けます。
 - **raise** `ArgumentError` -- `timeout` が負の場合や、待つ対象を 1 つも指定しなかった場合に発生します。
+- **raise** `Ractor::ClosedError` -- 指定したポートのどれかが閉じられていて、受信できるメッセージが残っていない場合に発生します。他のポートにメッセージが届いていても発生します。待っている間に閉じられた場合も同様です。届いているメッセージは失われず、後で受信できます。
 
 ```ruby title="例: timeout を指定"
 port = Ractor::Port.new
 p Ractor.select(port, timeout: 0.1) # => nil
+```
+
+```ruby title="例: 閉じたポートを含む"
+a = Ractor::Port.new
+b = Ractor::Port.new
+a << 1
+b.close
+Ractor.select(a, b) # ~> Ractor::ClosedError
+p a.receive         # => 1
 ```
 
 #%end
@@ -206,8 +257,18 @@ Ruby 4.1 から、[c:IO] のインスタンスは freeze されていても shar
 作成される [c:Proc] の `self` は、キーワード引数 `self` で指定したオブジェクトになります。
 ブロックが外側のローカル変数を参照している場合、その値も shareable でなければなりません。
 
+#%since 4.1
+`&` で [m:Method#to_proc] が作った [c:Proc]（`&2.method(:to_s)` など）を渡すこともできます。
+この場合は、そのメソッドのレシーバが shareable でなければなりません。
+レシーバは変えられないため、`self` は指定できません。[bug:22507]
+
+#%end
 - **param** `self` -- 作成する [c:Proc] の `self` にするオブジェクトを指定します。shareable でなければなりません。デフォルトは nil です。
 - **raise** `Ractor::IsolationError` -- `self` が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+#%since 4.1
+- **raise** `Ractor::IsolationError` -- [m:Method#to_proc] が作った [c:Proc] を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+- **raise** `ArgumentError` -- [m:Method#to_proc] が作った [c:Proc] を渡して `self` を指定した場合（nil を指定した場合も含みます）に発生します。
+#%end
 
 ```ruby
 pr = Ractor.shareable_proc { 42 }
@@ -230,6 +291,15 @@ p Ractor.shareable_proc { x }.call # => 1
 Ractor.shareable_proc(self: Object.new) { self } # ~> Ractor::IsolationError
 ```
 
+#%since 4.1
+
+```ruby title="例: Method#to_proc が作った Proc を渡す"
+p Ractor.shareable_proc(&2.method(:to_s)).call      # => "2"
+Ractor.shareable_proc(self: 1, &2.method(:to_s))    # ~> ArgumentError
+Ractor.shareable_proc(&Object.new.method(:to_s))    # ~> Ractor::IsolationError
+```
+
+#%end
 - **SEE** [m:Ractor.shareable_lambda], [m:Ractor.make_shareable]
 
 ### def Ractor.shareable_lambda(self: nil) { ... } -> Proc
@@ -238,6 +308,10 @@ Ractor.shareable_proc(self: Object.new) { self } # ~> Ractor::IsolationError
 
 - **param** `self` -- 作成する [c:Proc] の `self` にするオブジェクトを指定します。shareable でなければなりません。デフォルトは nil です。
 - **raise** `Ractor::IsolationError` -- `self` が shareable でない場合や、ブロックが shareable でないオブジェクトを参照している場合に発生します。
+#%since 4.1
+- **raise** `Ractor::IsolationError` -- [m:Method#to_proc] が作った [c:Proc] を渡し、そのメソッドのレシーバが shareable でない場合に発生します。
+- **raise** `ArgumentError` -- [m:Method#to_proc] が作った [c:Proc] を渡して `self` を指定した場合（nil を指定した場合も含みます）に発生します。
+#%end
 
 ```ruby
 l = Ractor.shareable_lambda { 42 }
