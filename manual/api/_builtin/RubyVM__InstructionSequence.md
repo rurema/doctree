@@ -257,12 +257,32 @@ $a_global_proc = proc { str = 'a' + 'b' }
 ```
 
 ### def RubyVM::InstructionSequence.load_from_binary(binary) -> RubyVM::InstructionSequence
+#%since 4.1
+### def RubyVM::InstructionSequence.load_from_binary(binary, file) -> RubyVM::InstructionSequence
+### def RubyVM::InstructionSequence.load_from_binary(binary, file, path) -> RubyVM::InstructionSequence
+#%end
 
 [m:RubyVM::InstructionSequence#to_binary]により作られたバイナリフォーマットの文字列からiseqのオブジェクトをロードします。
 
 このローダーは検証機構をもっておらず、壊れたり改変されたバイナリを読み込むと深刻な問題を引き起こします。
 
 他者により提供されたバイナリデータはロードすべきではありません。自分が変換したバイナリデータを使うべきです。
+#%since 4.1
+
+`file` と `path` を指定すると、バイナリに埋め込まれているファイルのパスを置き換えてロードします。
+どちらも省略した場合は、コンパイル時の値が使われます。
+`file` と `path` には同じ絶対パスを指定することを推奨します。
+#%end
+
+- **param** `binary` -- [m:RubyVM::InstructionSequence#to_binary] で作られたバイナリフォーマットの文字列を指定します。
+#%since 4.1
+
+- **param** `file` -- `__FILE__` やバックトレースに使われるファイル名を文字列で指定します。
+
+- **param** `path` -- [m:Kernel?.require_relative] や [m:Kernel?.__dir__] の基準になるパスを文字列で指定します。省略した場合は `file` と同じ値になります。
+
+- **raise** `TypeError` -- `file` や `path` に文字列でないオブジェクト(nil を含む)を指定した場合に発生します。
+#%end
 
 ```ruby title="例"
 iseq = RubyVM::InstructionSequence.compile('num = 1 + 2')
@@ -270,6 +290,21 @@ binary = iseq.to_binary
 p RubyVM::InstructionSequence.load_from_binary(binary).eval # => 3
 ```
 
+#%since 4.1
+
+```ruby title="例: ファイルのパスを置き換える"
+iseq = RubyVM::InstructionSequence.compile("[__FILE__, __dir__]", "a.rb", "/x/a.rb")
+binary = iseq.to_binary
+
+p RubyVM::InstructionSequence.load_from_binary(binary).eval
+# => ["a.rb", "/x"]
+p RubyVM::InstructionSequence.load_from_binary(binary, "/y/b.rb").eval
+# => ["/y/b.rb", "/y"]
+p RubyVM::InstructionSequence.load_from_binary(binary, "b.rb", "/z/b.rb").eval
+# => ["b.rb", "/z"]
+```
+
+#%end
 - **SEE** [m:RubyVM::InstructionSequence#to_binary]
 
 ### def RubyVM::InstructionSequence.load_from_binary_extra_data(binary) -> String
