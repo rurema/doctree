@@ -8,6 +8,9 @@ library: _builtin
 以下の例外クラスのスーパークラスです。
 
 #%# list child classes automatically
+#%since 4.1
+  - [c:AbstractMethodError]
+#%end
   - [c:LoadError]
   - [c:NotImplementedError]
   - [c:SyntaxError]
