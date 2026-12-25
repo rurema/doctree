@@ -16,6 +16,16 @@ Usage: gem cert [options]
                                      を作成します
     -C, --certificate CERT           --sign で使用する証明書を指定します
     -K, --private-key KEY            --sign で使用する秘密鍵を指定します
+#%version 3.1...4.1
+    -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します
+                                     (RSA, DSA, EC。省略した場合は RSA)
+#%end
+#%since 4.1
+    -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します
+                                     (RSA, DSA, EC, ML-DSA-44, ML-DSA-65,
+                                     ML-DSA-87。省略した場合は ML-DSA-65、
+                                     使えない場合は RSA)
+#%end
     -s, --sign NEWCERT               証明書に秘密鍵で署名します
 ```
 

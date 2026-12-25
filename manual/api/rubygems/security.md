@@ -37,6 +37,19 @@ $ gem cert --build gemmaster@example.com
 (公開鍵を作成するアルゴリズムは世界で一番速いものを使っているわけではない)
 それが完了すると、カレントディレクトリに "gem-private_key.pem", "gem-public_cert.pem"
 の二つのファイルができます。
+#%since 4.1
+
+作成する鍵の種類は、既定では ML-DSA-65 です。OpenSSL が ML-DSA に対応していないなどの理由で ML-DSA の鍵や証明書を作れない場合は、警告を表示して RSA の鍵を作成します。
+`-A` (`--key-algorithm`) オプションで鍵の種類を指定することもできます。
+
+ML-DSA の鍵で署名した Gem を `-P` オプションを付けてインストールするには、RubyGems 4.1 以降と OpenSSL 3.5 以降が必要です。
+
+```console
+# RSA の鍵を作成します
+$ gem cert --build gemmaster@example.com -A RSA
+```
+
+#%end
 
 まずは、なるべくあなただけがアクセスできる場所に "gem-private_key.pem" を移動させてください。 FD, CD-ROM など同じくらい安全なものでかまいません。
 そして秘密鍵を秘密のままにしておいてください。もし、それが第三者に漏洩した場合は、誰かがあなたのフリをしてパッケージに署名できます。(NOTE: 後述しますが
@@ -133,6 +146,17 @@ Options:
                                     作成します。
    -C, --certificate CERT           --sign で使用する証明書を指定します。
    -K, --private-key KEY            --sign で使用する秘密鍵を指定します。
+#%version 3.1...4.1
+   -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します。
+                                    RSA, DSA, EC のいずれかです。省略した場合は
+                                    RSA です。
+#%end
+#%since 4.1
+   -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します。
+                                    RSA, DSA, EC, ML-DSA-44, ML-DSA-65,
+                                    ML-DSA-87 のいずれかです。省略した場合は
+                                    ML-DSA-65 (使えない場合は RSA) です。
+#%end
    -s, --sign NEWCERT               自分の鍵を用いて証明書に署名します。
 ```
   
@@ -225,6 +249,17 @@ gem cert
                                    作成します。
   -C, --certificate CERT           --sign で使用する証明書を指定します。
   -K, --private-key KEY            --sign で使用する秘密鍵を指定します。
+#%version 3.1...4.1
+  -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します。
+                                   RSA, DSA, EC のいずれかです。省略した場合は
+                                   RSA です。
+#%end
+#%since 4.1
+  -A, --key-algorithm ALGORITHM    --build で作成する鍵の種類を指定します。
+                                   RSA, DSA, EC, ML-DSA-44, ML-DSA-65,
+                                   ML-DSA-87 のいずれかです。省略した場合は
+                                   ML-DSA-65 (使えない場合は RSA) です。
+#%end
   -s, --sign NEWCERT               自分の鍵を用いて証明書に署名します。
 ```
 
@@ -246,11 +281,19 @@ $ openssl x509 -in input.pem -noout -text
 秘密鍵に対しても同じことができます。
 
 ```console
+#%since 4.1
+PEM フォーマットの鍵を DER フォーマットに変換します :
+$ openssl pkey -in input_key.pem -outform der -out output_key.der
+  
+鍵を人間に読みやすいフォーマットで出力します :
+$ openssl pkey -in input_key.pem -noout -text
+#%else
 PEM フォーマットの RSA 鍵を DER フォーマットに変換します :
 $ openssl rsa -in input_key.pem -outform der -out output_key.der
   
 鍵を人間に読みやすいフォーマットで出力します :
 $ openssl rsa -in input_key.pem -noout -text
+#%end
 ```
 
 # module Gem::Security
