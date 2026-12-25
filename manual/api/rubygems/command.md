@@ -115,6 +115,7 @@ long が short で始まる文字列である場合真を返します。そう�
 
 - **param** `args` -- 引数のリストです。
 
+#%until 4.1
 ### def merge_options(new_options) -> Hash
 
 与えられたオプションとデフォルトのオプションをマージします。
@@ -122,6 +123,7 @@ long が short で始まる文字列である場合真を返します。そう�
 
 - **param** `new_options` -- 新しいコマンドオプションをハッシュで指定します。
 
+#%end
 ### def options -> Hash
 
 コマンドで使用するオプションを返します。
