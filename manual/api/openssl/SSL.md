@@ -3,6 +3,9 @@ library: openssl
 ---
 # module OpenSSL::SSL
 
+#%since 4.1
+  - [c:OpenSSL::SSL::DTLSSocket]
+#%end
   - [c:OpenSSL::SSL::SSLContext]
   - [c:OpenSSL::SSL::SSLServer]
   - [c:OpenSSL::SSL::SSLSocket]

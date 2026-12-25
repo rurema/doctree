@@ -109,7 +109,7 @@ close していたら true を返します。
 
 #%end
 
-#%since 3.4
+#%version 3.4...4.1
 ### def timeout -> Numeric | nil
 ### def timeout=(numeric)
 

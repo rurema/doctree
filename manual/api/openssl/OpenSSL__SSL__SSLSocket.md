@@ -52,6 +52,11 @@ context には SSL の設定情報を所持している
 [c:OpenSSL::SSL::SSLContext] オブジェクトを与えます。
 
 context を省略した場合は [m:OpenSSL::SSL::SSLContext.new] で新たにコンテキストを生成してそれを用います。
+#%since 4.1
+
+socket には [c:TCPSocket] などのソケット以外にも、`write_nonblock`・`read_nonblock`・`wait_readable`・`wait_writable`・`close`・`closed?` の各メソッドを持ち、[c:IO] の同名のメソッドと同じように振る舞うオブジェクトを指定できます。
+今後のバージョンでは、[c:IO] の他のメソッドも必要になる可能性があります。
+#%end
 
 - **param** `socket` -- ラップするソケット
 - **param** `context` -- SSL の設定情報を持つ SSL コンテキストオブジェクト
@@ -85,6 +90,56 @@ SSLSocket を close するときにラップしているソケットも close �
 true でソケットも close するようになります。
 
 - **param** `bool` -- 設定する真偽値
+
+#%since 4.1
+### def timeout -> Numeric | nil
+{: since="3.4.0"}
+### def timeout=(numeric)
+{: since="3.4.0"}
+
+ラップされているソケットに設定されている入出力のタイムアウトを秒単位で取得・設定します。
+
+[m:IO#timeout], [m:IO#timeout=] と同様です。
+
+- **param** `numeric` -- タイムアウトの秒数。nil を指定するとタイムアウトを解除します
+
+### def min_version=(version)
+
+この接続で使う SSL/TLS プロトコルバージョンの下限を設定します。
+
+[m:OpenSSL::SSL::SSLContext#min_version=] と違い、この接続にだけ適用されます。指定できる値は同じです。
+ハンドシェイクを行う前に呼び出してください。
+
+- **param** `version` -- 設定するプロトコルバージョンの下限(整数の定数、シンボル、もしくは nil)
+- **raise** `OpenSSL::SSL::SSLError` -- バージョンの設定に失敗した場合に発生します
+- **raise** `ArgumentError` -- `version` が認識できない値の場合に発生します
+- **SEE** [m:OpenSSL::SSL::SSLSocket#max_version=]
+
+### def max_version=(version)
+
+この接続で使う SSL/TLS プロトコルバージョンの上限を設定します。
+
+指定できる値などは [m:OpenSSL::SSL::SSLSocket#min_version=] と同様です。
+
+- **param** `version` -- 設定するプロトコルバージョンの上限(整数の定数、シンボル、もしくは nil)
+- **raise** `OpenSSL::SSL::SSLError` -- バージョンの設定に失敗した場合に発生します
+- **raise** `ArgumentError` -- `version` が認識できない値の場合に発生します
+- **SEE** [m:OpenSSL::SSL::SSLSocket#min_version=]
+
+### def add_certificate(certificate, pkey, extra_certs = nil) -> self
+
+この接続で使う証明書とその秘密鍵を追加します。
+
+[m:OpenSSL::SSL::SSLContext#add_certificate] と違い、この接続にだけ適用されます。引数の意味は同じです。
+ハンドシェイクを行う前に呼び出してください。
+
+- **param** `certificate` -- 追加する証明書([c:OpenSSL::X509::Certificate] のインスタンス)
+- **param** `pkey` -- `certificate` に対応する秘密鍵([c:OpenSSL::PKey::PKey] のインスタンス)
+- **param** `extra_certs` -- `certificate` に続けて送信する証明書チェイン([c:OpenSSL::X509::Certificate] の配列)
+- **raise** `ArgumentError` -- `certificate` が公開鍵を含んでいない場合や、`pkey` が `certificate` の公開鍵と一致しない場合に発生します
+- **raise** `OpenSSL::SSL::SSLError` -- 証明書や秘密鍵の設定に失敗した場合に発生します
+
+#%end
 
 ### def cert -> OpenSSL::X509::Certificate | nil
 
@@ -156,7 +211,7 @@ TLS/SSL 通信をサーバモードとして開始し、クライアントから
 #%since 4.1
 `timeout` 秒以内にハンドシェイクが完了しない場合は例外 [c:IO::TimeoutError] が発生します。
 `timeout` を省略した場合はラップされているソケットのタイムアウト
-([m:OpenSSL::SSL::SocketForwarder#timeout])を使います。
+([m:OpenSSL::SSL::SSLSocket#timeout])を使います。
 
 - **param** `timeout` -- ハンドシェイクのタイムアウトの秒数。nil を指定するとタイムアウトしません
 #%end
@@ -179,7 +234,7 @@ TLS/SSl 通信をクライアントモードとして開始し、サーバとの
 #%since 4.1
 `timeout` 秒以内にハンドシェイクが完了しない場合は例外 [c:IO::TimeoutError] が発生します。
 `timeout` を省略した場合はラップされているソケットのタイムアウト
-([m:OpenSSL::SSL::SocketForwarder#timeout])を使います。
+([m:OpenSSL::SSL::SSLSocket#timeout])を使います。
 
 - **param** `timeout` -- ハンドシェイクのタイムアウトの秒数。nil を指定するとタイムアウトしません
 #%end
@@ -214,6 +269,26 @@ CA が証明書に署名してそれが失効していないことしか確認�
 このメソッドは openssl ライブラリ内で管理しているバッファをフラッシュせずに接続を閉じます。そのため、通常はこれではなく [m:OpenSSL::Buffering#close] を呼ぶべきです。
 
 [m:OpenSSL::SSL::SSLSocket#sync_close] が真である場合はこのメソッドを呼びだした時点で自身が保持しているソケットを同時に閉じます。
+
+#%since 4.1
+### def ssl_shutdown -> 0 | 1 | :wait_readable | :wait_writable
+
+OpenSSL の `SSL_shutdown` 関数を 1 回呼び出します。
+
+[m:OpenSSL::Buffering#close] や [m:OpenSSL::SSL::SSLSocket#close_write] が内部で使う低水準のメソッドです。
+ソケットは閉じず、[c:OpenSSL::Buffering] の書き込みバッファも書き出しません。
+
+最初の呼び出しでは相手に close_notify アラートを送ります。送信しただけで相手の close_notify をまだ受信していなければ 0 を、受信も済んでいれば 1 を返します。
+もう一度呼び出すと相手の close_notify の受信を試み、受信できれば 1 を返します。
+
+このメソッドはブロックしません。ソケットの準備ができていない場合は `:wait_readable` または `:wait_writable` を返します。
+
+ほとんどの場合、このメソッドはアラートの送信にだけ使えば十分です。相手のアラートは、終端に達するまでソケットから読み込めば受け取れます。
+
+- **raise** `OpenSSL::SSL::SSLError` -- ハンドシェイクを開始する前に呼び出した場合や、回復できないエラーが起きた場合に発生します
+- **raise** `SystemCallError` -- ソケットへの入出力でエラーが起きた場合に発生します
+
+#%end
 
 ### def sysread(length, buf=nil) -> String
 
@@ -442,3 +517,37 @@ Forward Secrecy を持つ暗号スイートが使われなかった場合は nil
 
 - **SEE** [m:OpenSSL::SSL::SSLContext#ecdh_curves=]
 
+#%since 4.0
+### def sigalg -> String | nil
+
+TLS ハンドシェイクで自分側が署名に使った署名アルゴリズムの名前を返します。
+
+`"rsa_pss_rsae_sha256"` のような、IANA に登録されている署名スキームの名前を返します。
+自分側が署名していない場合(クライアント証明書を使わないクライアントなど)は nil を返します。
+
+OpenSSL 3.5 以降が必要です。
+
+- **SEE** [m:OpenSSL::SSL::SSLSocket#peer_sigalg], [m:OpenSSL::SSL::SSLContext#sigalgs=]
+
+### def peer_sigalg -> String | nil
+
+TLS ハンドシェイクで接続相手が署名に使った署名アルゴリズムの名前を返します。
+
+`"rsa_pss_rsae_sha256"` のような、IANA に登録されている署名スキームの名前を返します。
+接続相手が署名していない場合(クライアント証明書を使わないクライアントと接続したサーバなど)は nil を返します。
+
+OpenSSL 3.5 以降が必要です。
+
+- **SEE** [m:OpenSSL::SSL::SSLSocket#sigalg], [m:OpenSSL::SSL::SSLContext#sigalgs=]
+
+### def group -> String | nil
+
+現在の TLS セッションを確立する際の鍵共有に使われたグループの名前を返します。
+
+例えば `"x25519"` のような文字列を返します。
+
+OpenSSL 3.2 以降が必要です。
+
+- **SEE** [m:OpenSSL::SSL::SSLContext#groups=]
+
+#%end
