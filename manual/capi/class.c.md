@@ -191,6 +191,17 @@ Module#append_features の実体。
 
 モジュール mod にインクルードされているモジュール、さらに mod がクラスならばスーパークラスとそれにインクルードされているモジュールを再帰的に集めてメソッド探索優先順位順に並べて返します (早く探索されるほうが前)。
 
+#%since 4.1
+### VALUE rb_mod_descendants(VALUE mod)
+
+[m:Module#ancestors] に `mod` を含むクラスやモジュールの配列を返します。
+`mod` 自身と特異クラスは含まれません。
+[m:Module#descendants] と同じです。
+[feature:9779]
+
+- **SEE** [f:rb_mod_ancestors]
+
+#%end
 ### VALUE rb_mod_include_p(VALUE mod, VALUE mod2)
 
 モジュール mod が mod2 をインクルードしていれば真。
