@@ -106,6 +106,10 @@ yesterday = Date.today - 1
 省略した場合は、[m:Date::ITALY] (1582年10月15日) になります。
 
 [m:Date.jd] も参照してください。
+#%since 4.1
+
+`mday` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `year` -- 年
 - **param** `mon` -- 月
@@ -128,6 +132,10 @@ p Date.new(2017, 9, 20)  # => #<Date: 2017-09-20 ...>
 このメソッドに改暦前の日付を与えることはできません。
 
 [m:Date.jd]、および [m:Date.new] も参照してください。
+#%since 4.1
+
+`cwday` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `cwyear` -- 年
 - **param** `cweek` -- 週
@@ -205,6 +213,10 @@ p Date.new(2017, 9, 20)  # => #<Date: 2017-09-20 ...>
 このクラスのいくつかの重要なメソッドで、負のユリウス日は保証されません。
 
 [m:Date.new] も参照してください。
+#%since 4.1
+
+`jd` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `jd` -- ユリウス日
 - **param** `start` -- グレゴリオ暦をつかい始めた日をあらわすユリウス日
@@ -225,6 +237,10 @@ p Date.new(2017, 9, 20)  # => #<Date: 2017-09-20 ...>
 零であってはなりません。
 
 [m:Date.jd]、および [m:Date.new] も参照してください。
+#%since 4.1
+
+`yday` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `year` -- 年
 - **param** `yday` -- 年の日
@@ -439,6 +455,10 @@ XML Schema による書式の日付を解析し、その情報に基づいて日
 
 self から n 日後の日付オブジェクトを返します。
 n は数値でなければなりません。
+#%since 4.1
+
+`self` が [c:DateTime] でない場合、`n` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `n` -- 日数
 - **raise** `TypeError` -- n が数値でない場合に発生します。
@@ -448,6 +468,10 @@ n は数値でなければなりません。
 x が日付オブジェクトなら、ふたつの差を [c:Rational] で返します。単位は日です。
 あるいは
 x が数値ならば、self より x 日前の日付を返します。
+#%since 4.1
+
+`self` が [c:DateTime] でない場合、`x` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `x` -- 日数、あるいは日付オブジェクト
 - **raise** `TypeError` -- x が数値でも日付オブジェクトでもない場合に発生します。
@@ -689,6 +713,10 @@ self を複製して、その改暦日を設定しなおします。
 n 日後を返します。
 
 [m:Date#succ] も参照してください。
+#%since 4.1
+
+`self` が [c:DateTime] でない場合、`n` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `n` -- 日数
 
@@ -720,6 +748,10 @@ p Date.new(2008,2,29).next_year(4)  # => #<Date: 2012-02-29 ...>
 ### def prev_day(n = 1) -> Date
 
 n 日前を返します。
+#%since 4.1
+
+`self` が [c:DateTime] でない場合、`n` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `n` -- 日数
 
@@ -781,6 +813,10 @@ p Date.new(2001, 2, 3).rfc3339 # => "2001-02-03T00:00:00+00:00"
 
 ブロックの評価を繰り返します。ブロックは日付オブジェクトをとります。
 limit は日付オブジェクトでなければなりません、また step は非零でなければなりません。
+#%since 4.1
+
+`self` が [c:DateTime] でない場合、`step` に整数でない値を指定することは非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。時刻が必要な場合は [c:DateTime] を使ってください。
+#%end
 
 - **param** `limit` -- 日付オブジェクト
 - **param** `step` -- 歩幅

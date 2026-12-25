@@ -713,6 +713,10 @@ Windows では Net::WriteTimeout は発生しません。
 冪等なリクエストが [c:Net::ReadTimeout]、[c:IOError]、[c:EOFError]、
 [c:Errno::ECONNRESET]、[c:Errno::ECONNABORTED]、[c:Errno::EPIPE]、
 [c:OpenSSL::SSL::SSLError]、[c:Timeout::Error] のいずれかで失敗した場合に再試行する最大回数を設定します。
+#%since 4.1
+
+ただし、本文を [c:IO] から読むリクエスト([m:Net::HTTPGenericRequest#body_stream=] で指定したものや、[m:Net::HTTPHeader#set_form] の値に [c:IO] を含むもの)は再試行しません。最初の送信で [c:IO] が読み進められ、残りの部分だけが送られることになるためです。
+#%end
 
 デフォルトは 1 です。
 
