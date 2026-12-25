@@ -167,8 +167,8 @@ p File.lstat("testlink").uid    # => 0
 ```
 
 #%since 4.1
-### def File.delete(*filename, recursive: false)    -> Integer
-### def File.unlink(*filename, recursive: false)    -> Integer
+### def File.delete(*filename, recursive: false, one_file_system: true)    -> Integer
+### def File.unlink(*filename, recursive: false, one_file_system: true)    -> Integer
 #%else
 ### def File.delete(*filename)    -> Integer
 ### def File.unlink(*filename)    -> Integer
@@ -181,6 +181,7 @@ p File.lstat("testlink").uid    # => 0
 [m:Dir.rmdir] を使います。
 #%since 4.1
 `recursive` に true を指定すると、ディレクトリも中身ごと削除します。
+`recursive` と `one_file_system` は実験的なもので、予告なく変更される可能性があります。
 #%end
 
 - **param** `filename` -- ファイル名を表す文字列を指定します。
@@ -188,10 +189,12 @@ p File.lstat("testlink").uid    # => 0
 #%since 4.1
 - **param** `recursive` -- true を指定すると、ディレクトリも中身ごと削除します。
 
+- **param** `one_file_system` -- `recursive` が true の場合に、ディレクトリの中にあるマウントポイントの中身を削除の対象から外すかどうかを指定します。false を指定すると中身も削除します。
+
 #%end
 - **raise** `Errno::EXXX` -- 失敗した場合に発生します。
 #%since 4.1
-- **raise** `ArgumentError` -- `recursive` が true か false でない場合に発生します。
+- **raise** `ArgumentError` -- `recursive` や `one_file_system` が true か false でない場合に発生します。
 #%end
 
 ```ruby title="例"
@@ -212,6 +215,12 @@ end
 戻り値は実際に削除したファイルやディレクトリの数ではなく、引数に指定したパスの数です。
 ルートディレクトリや、`.`、`..` で終わるパスを指定すると例外が発生します。
 途中で例外が発生した場合、それまでに削除したものは削除されたままです。
+
+Windows 以外では、`one_file_system` が true の場合、ディレクトリの中にあるマウントポイントには入りません。
+そのため、マウントポイントを含むディレクトリは空にできず、[c:Errno::ENOTEMPTY] が発生します。
+false を指定するとマウントポイントの中身も削除しますが、マウントポイント自体は削除できないので [c:Errno::EBUSY] が発生します。
+`filename` 自体がマウントポイントの場合は、`one_file_system` の指定に関わらず、中身を削除したあとに [c:Errno::EBUSY] が発生します。
+Windows では、ジャンクションなどのマウントポイントが対象になり、`one_file_system` が true の場合は先をたどらずにそれ自体を削除します。
 
 ```ruby title="例"
 Dir.mkdir("tree/subdir", parents: true)
