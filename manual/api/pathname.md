@@ -40,6 +40,7 @@ p Pathname.new("foo/bar") # => #<Pathname:foo/bar>
 p Pathname("foo/bar")   # => #<Pathname:foo/bar>
 ```
 
+#%until 4.1
 ## Constants
 
 ### const SEPARATOR_PAT -> Regexp
@@ -48,10 +49,13 @@ p Pathname("foo/bar")   # => #<Pathname:foo/bar>
 
 この値は環境依存です。
 
+#%until 4.0
 ### const TO_PATH -> Symbol
 
 内部的に使っている定数です。利用者が使うことはありません。
 
+#%end
+#%end
 ## Class Methods
 
 ### def Pathname.new(path) -> Pathname
