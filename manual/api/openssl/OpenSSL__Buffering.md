@@ -68,11 +68,20 @@ sysclose といった [c:OpenSSL::SSL::SSLSocket] が提供するメソッドを
 - **param** `chomp` -- 真を指定すると各行の末尾の行区切り文字列を取り除きます
 #%end
 
+#%since 4.1
 ### def each_byte{|ch| ... } -> ()
+### def each_byte -> Enumerator
+#%else
+### def each_byte{|ch| ... } -> ()
+#%end
 
 現在の読み込み位置から 1 バイトずつ読み込み、それを文字列としてブロックの引数として呼び出します。
 #%# これは each_byte とは異なる。each_byteは 1.9 でも整数をブロックに渡す。
 
+#%since 4.1
+ブロックを省略した場合は [c:Enumerator] を返します。
+
+#%end
 [m:IO#each_byte] と同様です。
 
 ### def eof? -> bool
@@ -355,6 +364,36 @@ false に設定すると書き込みはバッファリングされます。
 
 - **raise** `EOFError` -- 既に読み込みが終端に達している場合に発生します
 - **SEE** [m:OpenSSL::Buffering#getbyte]
+
+#%end
+
+#%since 4.1
+### def each_char{|c| ... } -> self
+### def each_char -> Enumerator
+
+現在の読み込み位置から [m:OpenSSL::Buffering#getc] で 1 文字ずつ読み込み、それを引数としてブロックを呼び出します。
+
+ブロックを省略した場合は [c:Enumerator] を返します。
+
+[m:IO#each_char] と同様です。
+
+### def putc(ch) -> object
+
+文字 `ch` を出力し、`ch` を返します。
+
+`ch` が文字列の場合はその先頭の 1 文字を、整数の場合はその下位 8 ビットに対応する 1 バイトを出力します。
+
+[m:IO#putc] と同様です。
+
+- **param** `ch` -- 出力する文字(文字列か整数)
+
+### def ungetbyte(c) -> nil
+
+指定したバイト列 `c` をバッファに読み戻します。
+
+[m:IO#ungetbyte] と同様です。
+
+- **param** `c` -- 読み戻すバイト列(文字列)か整数。整数の場合は下位 8 ビットを 1 バイトとして読み戻します
 
 #%end
 
