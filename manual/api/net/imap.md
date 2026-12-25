@@ -209,6 +209,8 @@ SSL/TLS での接続には OpenSSL と [lib:openssl] が使える必要があり
 #%end
 #%version 3.3...3.4
 `open_timeout` で接続が確立するまで待つ秒数を、`idle_response_timeout` で IDLE の応答を待つ秒数を指定します。
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降では、`max_response_size` でサーバの応答 1 つの大きさの上限(バイト数)も指定できます。
+詳しくは [m:Net::IMAP#max_response_size] を参照してください。
 
 #%end
 #%since 4.0
@@ -261,6 +263,11 @@ verify は接続先を検証するかを真偽値で設定します。
     省略時は SSL/TLS を使わず接続します。
     これで渡せるパラメータは
     [m:OpenSSL::SSL::SSLContext#set_params] と同じです。
+#%version 3.2...3.3
+  - :max_response_size サーバの応答 1 つの大きさの上限(バイト数)を指定します。
+    Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+    詳しくは [m:Net::IMAP#max_response_size] を参照してください。
+#%end
 これの :ssl パラメータを使うことで、OpenSSL のパラメータを詳細に調整できます。
 
 ```ruby title="例"
@@ -338,6 +345,7 @@ p Net::IMAP.config.open_timeout                     # => 30
 - **param** `val` -- 設定するデバッグモードの on/off の真偽値
 - **SEE** [m:Net::IMAP.debug]
 
+#%until 4.1
 ### def Net::IMAP.add_authenticator(auth_type, authenticator) -> ()
 
 [m:Net::IMAP#authenticate] で使う
@@ -351,6 +359,7 @@ Net::IMAP::LoginAuthenticator などを参考にしてください。
 - **param** `auth_type` -- 認証の種類(文字列)
 - **param** `authenticator` -- 認証クラス(Class オブジェクト)
 
+#%end
 ### def Net::IMAP.decode_utf7(str) -> String
 
 modified UTF-7 の文字列を UTF-8 の文字列に変換します。
@@ -479,13 +488,26 @@ IDLE の応答を待つ秒数を返します。
 #%end
 - **SEE** [m:Net::IMAP#idle]
 
-#%since 4.0
+#%since 3.2
 ### def max_response_size -> Integer | nil
 
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
 
+#%since 3.4
 接続の設定 [m:Net::IMAP::Config#max_response_size] の値を返します。
+#%else
+既定値は nil です。
+#%end
 nil は上限がないことを表します。
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 - **SEE** [m:Net::IMAP#max_response_size=]
 
@@ -493,7 +515,18 @@ nil は上限がないことを表します。
 
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
 
+#%since 3.4
 接続の設定 [m:Net::IMAP::Config#max_response_size=] に設定します。
+#%end
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 - **param** `val` -- 上限のバイト数。nil で上限をなくします。
 - **SEE** [m:Net::IMAP#max_response_size]
@@ -665,6 +698,10 @@ auth_type としては以下がサポートされています。
   - "DIGEST-MD5"
 #%end
 
+#%since 4.1
+認証方式を追加するには `Net::IMAP::SASL.add_authenticator` を使います。
+
+#%end
 #%since 3.3
 サーバが SASL-IR 拡張([RFC:4959])と指定した認証方式に対応していて、認証方式がクライアントから先に応答するものであれば、`sasl_ir` が真のときは最初の応答を AUTHENTICATE コマンドの引数として送り、往復を 1 回省きます。
 
@@ -1196,8 +1233,47 @@ p imap.sort(["DATE"], ["SUBJECT", "hello"], "US-ASCII")
 - **param** `search_keys` -- 検索条件(文字列配列)
 - **param** `charset` -- 検索条件の解釈に用いるCHARSET名(文字列)
 
+#%since 4.1
+### def setquota(quota_root_or_data, limits) -> Net::IMAP::TaggedResponse
+#%else
 ### def setquota(mailbox, quota) -> Net::IMAP::TaggedResponse
+#%end
 
+#%since 4.1
+SETQUOTA コマンドを送り、指定した quota root に上限を設定します。
+
+quota root はメールボックスの集まりに上限を適用する単位で、その名前はメールボックス名と同じとは限りません。
+指定しなかったリソースの上限は破棄されます。
+
+`limits` には次のいずれかを指定します。
+
+- nil: すべてのリソースの上限を破棄します。
+- 整数: STORAGE の上限を設定し、ほかのリソースの上限は破棄します。
+- ハッシュ: リソース名と上限の組を指定します。シンボルのリソース名の `_` は `-` に変換するので、`:annotation_storage` は ANNOTATION-STORAGE になります。値が nil のリソースは指定しなかったものとみなします。
+- 配列: `[[:storage, 1024], [:message, 100]]` や `[:storage, 1024, :message, 100]` のように、リソース名と上限を並べて指定します。
+
+第 1 引数には quota root 名のかわりに [c:Net::IMAP::QuotaData] オブジェクトも指定できます。
+この場合は quota root 名をそのオブジェクトから取り、そのオブジェクトが持つ上限に `limits` を上書きした内容を設定します。
+`limits` はハッシュでなければならず、値に nil を指定したリソースの上限は破棄されます。
+
+詳しくは [RFC:2087] と [RFC:9208] を見てください。
+このコマンドは [m:Net::IMAP#capability] の返り値を見ることで利用可能かどうか判断できます。
+
+```ruby title="例"
+imap.setquota("#user/alice", storage: 1024, message: 100)
+quota = imap.getquota("#user/alice").first
+# STORAGE の上限はそのままで、MESSAGE の上限を破棄する
+imap.setquota(quota, message: nil)
+```
+
+- **param** `quota_root_or_data` -- quota root 名(文字列)か [c:Net::IMAP::QuotaData] オブジェクト
+- **param** `limits` -- 設定する上限(nil、整数、ハッシュ、配列)
+- **raise** `Net::IMAP::NoResponseError` -- 指定した quota root がない場合や、権限がない場合に発生します。
+- **raise** `TypeError` -- [c:Net::IMAP::QuotaData] オブジェクトと一緒にハッシュでない `limits` を指定した場合に発生します。
+- **raise** `ArgumentError` -- 配列の要素の形式が正しくない場合に発生します。
+- **raise** `Net::IMAP::DataFormatError` -- 上限の値を 0 以上の整数として解釈できない場合に発生します。
+
+#%else
 SETQUOTA コマンドを送り、指定したメールボックスに
 quota を設定します。
 
@@ -1212,8 +1288,28 @@ quota が整数なら STORAGE をその値に変更します。
 - **raise** `Net::IMAP::NoResponseError` -- 指定したメールボックスが quota root 
        でない場合、もしくは権限が存在しない場合に発生します。
 
+#%end
+#%since 4.1
+### def getquota(quota_root) -> [Net::IMAP::QuotaData]
+#%else
 ### def getquota(mailbox) -> [Net::IMAP::MailboxQuota]
+#%end
 
+#%since 4.1
+GETQUOTA コマンドを送って指定した quota root の quota の情報を返します。
+
+引数はメールボックス名ではなく quota root 名です。
+メールボックスに適用される quota root の名前は [m:Net::IMAP#getquotaroot] で調べられます。
+quota の情報は [c:Net::IMAP::QuotaData] オブジェクトの配列で得られます。
+[m:Net::IMAP::Config#use_deprecated_mailbox_quota] が false でない場合は [c:Net::IMAP::MailboxQuota] オブジェクトの配列になります。
+
+詳しくは [RFC:2087] と [RFC:9208] を見てください。
+このコマンドは [m:Net::IMAP#capability] の返り値を見ることで利用可能かどうか判断できます。
+
+- **param** `quota_root` -- quota 情報を得たい quota root 名(文字列)
+- **raise** `Net::IMAP::NoResponseError` -- 指定した quota root がない場合に発生します
+
+#%else
 GETQUOTA コマンドを送って指定したメールボックスの quota の情報を返します。
 
 quota の情報は [c:Net::IMAP::MailboxQuota] オブジェクトの配列で得られます。
@@ -1224,13 +1320,23 @@ quota の情報は [c:Net::IMAP::MailboxQuota] オブジェクトの配列で得
 - **param** `mailbox` -- quota 情報を得たいメールボックス名
 - **raise** `Net::IMAP::NoResponseError` -- 指定したメールボックスが quota root でない場合に発生します
 
+#%end
+#%since 4.1
+### def getquotaroot(mailbox) -> [Net::IMAP::MailboxQuotaRoot | Net::IMAP::QuotaData]
+#%else
 ### def getquotaroot(mailbox) -> [Net::IMAP::MailboxQuotaRoot | Net::IMAP::MailboxQuota]
+#%end
 
 GETQUOTAROOT コマンドを送って指定したメールボックスの quota root の一覧と、関連する quota の情報を返します。
 
 quota root の情報は [c:Net::IMAP::MailboxQuotaRoot] のオブジェクトで、返り値の配列の中に唯一含まれています。
 quota の情報はメールボックスに関連付けられた quota root ごとに
+#%since 4.1
+[c:Net::IMAP::QuotaData] オブジェクトで得られます。
+[m:Net::IMAP::Config#use_deprecated_mailbox_quota] が false でない場合は [c:Net::IMAP::MailboxQuota] オブジェクトになります。
+#%else
 [c:Net::IMAP::MailboxQuota] オブジェクトで得られます。
+#%end
 
 詳しくは [RFC:2087] を見てください。
 このコマンドは [m:Net::IMAP#capability] の返り値を見ることで利用可能かどうか判断できます。
@@ -1904,7 +2010,7 @@ p config.max_non_synchronizing_literal # => -1
 - **SEE** [m:Net::IMAP::Config#max_non_synchronizing_literal]
 
 #%end
-#%since 4.0
+#%since 3.4
 ### def max_response_size -> Integer | nil
 
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
@@ -1914,6 +2020,9 @@ nil は上限がないことを表します。
 この上限は応答 1 つごとのもので、応答の数や、記録される未処理の応答の量は制限しません。
 既定値は 536870912(512 MiB)で、信頼できないサーバに接続するときはもっと小さい値にするべきです。
 版ごとの既定値は、`0.4` 以前が nil、`0.5` 以降が 536870912 です。
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 値を変えてもすぐには反映されないことがあります。
 受信スレッドが前の値で次の応答を待っていることがあるためで、[m:Net::IMAP#noop] などで応答を受け取ると新しい値が使われます。
@@ -1927,6 +2036,9 @@ nil は上限がないことを表します。
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
 
 `val` は nil でなければ [m:Kernel?.Integer] で整数に変換します。
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 - **param** `val` -- 上限のバイト数。nil で上限をなくします。
 - **raise** `ArgumentError` -- 整数に変換できない文字列を指定した場合に発生します。
@@ -1987,7 +2099,7 @@ p config.responses_without_block # => :raise
 
 - **SEE** [m:Net::IMAP::Config#responses_without_block]
 
-#%since 4.0
+#%version 4.0...4.1
 ### def parser_use_deprecated_uidplus_data -> Symbol | bool
 
 COPYUID と APPENDUID の応答コードを解析するときに非推奨の警告を出すかどうかを返します。
@@ -2049,6 +2161,45 @@ p config.parser_max_deprecated_uidplus_data_size # => 100
 ```
 
 - **SEE** [m:Net::IMAP::Config#parser_max_deprecated_uidplus_data_size]
+
+#%end
+#%since 4.1
+### def use_deprecated_mailbox_quota -> Symbol | false
+
+QUOTA 応答を非推奨の [c:Net::IMAP::MailboxQuota] に変換するかどうかと、その変換方法を返します。
+
+false の場合は変換せず、[c:Net::IMAP::QuotaData] のままにします。
+既定値は false です。
+版ごとの既定値は、`0.5` 以前が `:bug_compatible`、`0.6` が `:storage_or_first`、`0.7` 以降が false です。
+
+#%#noexample Net::IMAP::Config#use_deprecated_mailbox_quota= を参照
+
+- **SEE** [m:Net::IMAP::Config#use_deprecated_mailbox_quota=]
+
+### def use_deprecated_mailbox_quota=(val)
+
+QUOTA 応答を非推奨の [c:Net::IMAP::MailboxQuota] に変換するかどうかと、その変換方法を設定します。
+
+値の意味は次のとおりです。
+変換の詳細は [m:Net::IMAP::QuotaData#to_deprecated_mailbox_quota] を参照してください。
+
+- false のときは変換せず、[c:Net::IMAP::QuotaData] のままにします。
+- `:storage_or_nil` のときは、STORAGE の値を使って [c:Net::IMAP::MailboxQuota] に変換します。
+- `:storage_or_first` のときは、STORAGE の値を、なければ最初のリソースの値を使って変換します。
+- `:bug_compatible` のときは、以前の版と同じように変換します。リソースが 2 つ以上ある応答は解析に失敗します。
+
+- **param** `val` -- false、`:storage_or_nil`、`:storage_or_first`、`:bug_compatible` のいずれか
+- **raise** `ArgumentError` -- 上記以外の値を指定した場合に発生します。
+
+```ruby title="例"
+require 'net/imap'
+
+config = Net::IMAP::Config.new
+config.use_deprecated_mailbox_quota = :storage_or_nil
+p config.use_deprecated_mailbox_quota # => :storage_or_nil
+```
+
+- **SEE** [m:Net::IMAP::Config#use_deprecated_mailbox_quota]
 
 #%end
 ### def parent -> Net::IMAP::Config | nil
@@ -2466,6 +2617,12 @@ IMAP のレスポンスにはタグ付きのものとタグなしのものがあ
 [m:Net::IMAP#getquota] や [m:Net::IMAP#getquotaroot] で得られる
 quota の情報を表すオブジェクトです。
 
+#%since 4.1
+このクラスは非推奨で、将来の net-imap で削除される予定です。
+かわりに [c:Net::IMAP::QuotaData] を使います。
+[m:Net::IMAP::Config#use_deprecated_mailbox_quota] が既定値の false の場合、このクラスのオブジェクトは返されません。
+
+#%end
 詳しくは [RFC:2087] を参照してください。
 
 ## Instance Methods
@@ -2482,6 +2639,150 @@ quota が設定されているメールボックスの名前を返します。
 
 メールボックスに指定されている上限値を返します。
 
+#%since 4.1
+# class Net::IMAP::QuotaData < Data
+
+[m:Net::IMAP#getquota] や [m:Net::IMAP#getquotaroot] で得られる、quota root の quota の情報を表すオブジェクトです。
+
+quota root の名前と、リソースごとの使用量と上限を持ちます。
+
+```ruby title="例"
+require 'net/imap'
+
+quota = Net::IMAP::QuotaData.new("#user/alice", [
+  Net::IMAP::QuotaData::Resource.new("STORAGE", 54, 1024),
+  Net::IMAP::QuotaData::Resource.new("MESSAGE", 44, 100),
+])
+p quota.quota_root    # => "#user/alice"
+p quota.storage.usage # => 54
+p quota.message.limit # => 100
+p quota.mailbox       # => nil
+```
+
+詳しくは [RFC:2087] と [RFC:9208] を参照してください。
+
+## Instance Methods
+
+### def quota_root -> String
+
+quota root の名前を返します。
+
+### def resources -> [Net::IMAP::QuotaData::Resource]
+
+リソースごとの使用量と上限を配列で返します。
+
+### def [](resource_name) -> Net::IMAP::QuotaData::Resource | nil
+
+`resource_name` という名前のリソースを返します。
+
+大文字と小文字は区別しません。
+シンボルを指定した場合は、`_` を `-` に変換してから探します。
+該当するリソースがなければ nil を返します。
+
+- **param** `resource_name` -- リソース名(文字列かシンボル)
+
+```ruby title="例"
+require 'net/imap'
+
+resource = Net::IMAP::QuotaData::Resource.new("ANNOTATION-STORAGE", 1, 10)
+quota = Net::IMAP::QuotaData.new("", [resource])
+p quota[:annotation_storage].usage # => 1
+p quota["annotation-storage"].limit # => 10
+p quota[:storage]                  # => nil
+```
+
+### def storage -> Net::IMAP::QuotaData::Resource | nil
+
+STORAGE のリソース(使用している容量。単位は 1024 バイト)を返します。
+
+該当するリソースがなければ nil を返します。
+
+### def message -> Net::IMAP::QuotaData::Resource | nil
+
+MESSAGE のリソース(メッセージの数)を返します。
+
+該当するリソースがなければ nil を返します。
+
+### def mailbox -> Net::IMAP::QuotaData::Resource | nil
+
+MAILBOX のリソース(メールボックスの数)を返します。
+
+該当するリソースがなければ nil を返します。
+
+[c:Net::IMAP::MailboxQuota] の `mailbox` は quota root の名前を返すので、意味が異なります。
+
+### def annotation_storage -> Net::IMAP::QuotaData::Resource | nil
+
+ANNOTATION-STORAGE のリソース(注釈に使っている容量。単位は 1024 バイト)を返します。
+
+該当するリソースがなければ nil を返します。
+
+### def to_h -> {Symbol => {Symbol => Integer}}
+### def to_h(type) -> {Symbol => Integer}
+### def to_h {|resource| ... } -> Hash
+
+リソースの情報をハッシュにして返します。
+
+キーはリソース名を小文字にし、`-` を `_` に変換したシンボルです。
+引数もブロックも省略すると、値は `:usage` と `:limit` をキーに持つハッシュです。
+`type` に `:usage` か `:limit` を指定すると、値はその整数になります。
+ブロックを指定すると、各リソースを引数にブロックを呼び出し、ブロックが返すキーと値の組からハッシュを作ります。
+
+- **param** `type` -- `:usage` か `:limit`
+- **raise** `ArgumentError` -- `type` にほかの値を指定した場合や、`type` とブロックの両方を指定した場合に発生します。
+
+```ruby title="例"
+require 'net/imap'
+
+resource = Net::IMAP::QuotaData::Resource.new("STORAGE", 10, 512)
+quota = Net::IMAP::QuotaData.new("", [resource])
+p quota.to_h         # => {storage: {usage: 10, limit: 512}}
+p quota.to_h(:usage) # => {storage: 10}
+p quota.to_h { |r| [r.name, r.limit - r.usage] } # => {"STORAGE" => 502}
+```
+
+### def to_deprecated_mailbox_quota(behavior) -> Net::IMAP::MailboxQuota
+
+非推奨の [c:Net::IMAP::MailboxQuota] に変換します。
+
+[c:Net::IMAP::MailboxQuota] は 1 つのリソースしか表せないため、どのリソースを使うかを `behavior` で指定します。
+指定できる値は `:storage_or_nil`、`:storage_or_first`、`:bug_compatible` で、意味は [m:Net::IMAP::Config#use_deprecated_mailbox_quota=] と同じです。
+`:storage_or_nil` と `:storage_or_first` は、STORAGE 以外のリソースがあると警告を出します。
+使うリソースがない場合、変換後の `usage` と `quota` は nil になります。
+
+- **param** `behavior` -- 変換の方法を表すシンボル
+- **raise** `Net::IMAP::DataFormatError` -- `behavior` が `:bug_compatible` で、リソースが 2 つ以上ある場合に発生します。
+
+```ruby title="例"
+require 'net/imap'
+
+resource = Net::IMAP::QuotaData::Resource.new("STORAGE", 10, 512)
+quota = Net::IMAP::QuotaData.new("", [resource])
+p quota.to_deprecated_mailbox_quota(:storage_or_nil)
+# => #<struct Net::IMAP::MailboxQuota mailbox="", usage="10", quota="512">
+```
+
+# class Net::IMAP::QuotaData::Resource < Data
+
+[c:Net::IMAP::QuotaData] の 1 つのリソースの使用量と上限を表すオブジェクトです。
+
+## Instance Methods
+
+### def name -> String
+
+リソースの種類の名前を返します。
+
+"STORAGE"、"MESSAGE"、"MAILBOX"、"ANNOTATION-STORAGE" などです。
+
+### def usage -> Integer
+
+quota root での現在の使用量を返します。
+
+### def limit -> Integer
+
+quota root に設定されている上限を返します。
+
+#%end
 # class Net::IMAP::MailboxQuotaRoot < Struct
 
 [m:Net::IMAP#getquotaroot] の結果として得られる
@@ -3176,19 +3477,39 @@ LOGINDISABLED を確認するかどうかは [m:Net::IMAP::Config#enforce_logind
 
 データフォーマットが正しくない場合に発生する例外のクラスです。
 
-#%since 4.0
+#%since 3.2
 # class Net::IMAP::ResponseReadError < Net::IMAP::Error
 
 設定された上限のためにサーバからの応答を読めないときに発生する例外のクラスです。
 
 実際にはこれを継承した [c:Net::IMAP::ResponseTooLargeError] の例外が発生します。
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 # class Net::IMAP::ResponseTooLargeError < Net::IMAP::ResponseReadError
 
 サーバからの応答 1 つの大きさが [m:Net::IMAP#max_response_size] を超えるときに発生する例外のクラスです。
 
 応答の大きさが上限に達するか、リテラルを読むと上限を超えるときに発生し、接続は閉じられます。
+#%since 3.4
 上限については [m:Net::IMAP::Config#max_response_size] を参照してください。
+#%end
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 ## Instance Methods
 ### def bytes_read -> Integer | nil
