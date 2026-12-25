@@ -209,6 +209,8 @@ SSL/TLS での接続には OpenSSL と [lib:openssl] が使える必要があり
 #%end
 #%version 3.3...3.4
 `open_timeout` で接続が確立するまで待つ秒数を、`idle_response_timeout` で IDLE の応答を待つ秒数を指定します。
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降では、`max_response_size` でサーバの応答 1 つの大きさの上限(バイト数)も指定できます。
+詳しくは [m:Net::IMAP#max_response_size] を参照してください。
 
 #%end
 #%since 4.0
@@ -261,6 +263,11 @@ verify は接続先を検証するかを真偽値で設定します。
     省略時は SSL/TLS を使わず接続します。
     これで渡せるパラメータは
     [m:OpenSSL::SSL::SSLContext#set_params] と同じです。
+#%version 3.2...3.3
+  - :max_response_size サーバの応答 1 つの大きさの上限(バイト数)を指定します。
+    Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+    詳しくは [m:Net::IMAP#max_response_size] を参照してください。
+#%end
 これの :ssl パラメータを使うことで、OpenSSL のパラメータを詳細に調整できます。
 
 ```ruby title="例"
@@ -479,13 +486,26 @@ IDLE の応答を待つ秒数を返します。
 #%end
 - **SEE** [m:Net::IMAP#idle]
 
-#%since 4.0
+#%since 3.2
 ### def max_response_size -> Integer | nil
 
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
 
+#%since 3.4
 接続の設定 [m:Net::IMAP::Config#max_response_size] の値を返します。
+#%else
+既定値は nil です。
+#%end
 nil は上限がないことを表します。
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 - **SEE** [m:Net::IMAP#max_response_size=]
 
@@ -493,7 +513,18 @@ nil は上限がないことを表します。
 
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
 
+#%since 3.4
 接続の設定 [m:Net::IMAP::Config#max_response_size=] に設定します。
+#%end
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 - **param** `val` -- 上限のバイト数。nil で上限をなくします。
 - **SEE** [m:Net::IMAP#max_response_size]
@@ -1904,7 +1935,7 @@ p config.max_non_synchronizing_literal # => -1
 - **SEE** [m:Net::IMAP::Config#max_non_synchronizing_literal]
 
 #%end
-#%since 4.0
+#%since 3.4
 ### def max_response_size -> Integer | nil
 
 サーバの応答 1 つの大きさの上限(バイト数)を返します。
@@ -1914,6 +1945,9 @@ nil は上限がないことを表します。
 この上限は応答 1 つごとのもので、応答の数や、記録される未処理の応答の量は制限しません。
 既定値は 536870912(512 MiB)で、信頼できないサーバに接続するときはもっと小さい値にするべきです。
 版ごとの既定値は、`0.4` 以前が nil、`0.5` 以降が 536870912 です。
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 値を変えてもすぐには反映されないことがあります。
 受信スレッドが前の値で次の応答を待っていることがあるためで、[m:Net::IMAP#noop] などで応答を受け取ると新しい値が使われます。
@@ -1927,6 +1961,9 @@ nil は上限がないことを表します。
 サーバの応答 1 つの大きさの上限(バイト数)を設定します。
 
 `val` は nil でなければ [m:Kernel?.Integer] で整数に変換します。
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 - **param** `val` -- 上限のバイト数。nil で上限をなくします。
 - **raise** `ArgumentError` -- 整数に変換できない文字列を指定した場合に発生します。
@@ -3176,19 +3213,39 @@ LOGINDISABLED を確認するかどうかは [m:Net::IMAP::Config#enforce_logind
 
 データフォーマットが正しくない場合に発生する例外のクラスです。
 
-#%since 4.0
+#%since 3.2
 # class Net::IMAP::ResponseReadError < Net::IMAP::Error
 
 設定された上限のためにサーバからの応答を読めないときに発生する例外のクラスです。
 
 実際にはこれを継承した [c:Net::IMAP::ResponseTooLargeError] の例外が発生します。
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 # class Net::IMAP::ResponseTooLargeError < Net::IMAP::ResponseReadError
 
 サーバからの応答 1 つの大きさが [m:Net::IMAP#max_response_size] を超えるときに発生する例外のクラスです。
 
 応答の大きさが上限に達するか、リテラルを読むと上限を超えるときに発生し、接続は閉じられます。
+#%since 3.4
 上限については [m:Net::IMAP::Config#max_response_size] を参照してください。
+#%end
+#%until 3.3
+Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+#%end
+#%version 3.3...3.4
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降で使えます。
+#%end
+#%version 3.4...4.0
+Ruby 3.4.4 以降に付属する net-imap 0.5.8 以降で使えます。
+#%end
 
 ## Instance Methods
 ### def bytes_read -> Integer | nil
