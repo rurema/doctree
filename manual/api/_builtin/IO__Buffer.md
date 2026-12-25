@@ -37,11 +37,15 @@ p buf.slice(2, 4).class # => IO::Buffer::Slice
 
 #%end
 このクラスは実験的な機能です。
+#%until 4.1
 利用すると「IO::Buffer is experimental and both the Ruby and C interface may
 change in the future!」という警告が出力されます。
+#%end
 将来のバージョンで Ruby と C の双方のインターフェースが変更される可能性があります。
+#%until 4.1
 
 この警告は `Warning[:experimental] = false` を指定すると抑止できます。
+#%end
 
 ```ruby
 buf = IO::Buffer.new(8)
@@ -68,6 +72,23 @@ OS のページサイズをバイト数で表した値です。
 
 値は環境依存です。
 
+#%since 4.1
+### const MAP_ALIGNMENT -> Integer
+
+ファイルをマップするときの開始位置のアラインメントをバイト数で表した値です。
+
+[m:IO::Buffer.map] の `offset` はこの値の倍数である必要があります。
+マップする大きさは倍数でなくてもかまいません。
+
+値は環境依存で、Windows ではメモリ確保の粒度、それ以外の環境ではページサイズです。
+
+### const VERSION -> Integer
+
+`IO::Buffer` のインターフェースのバージョンを表す整数です。
+
+C API の `RUBY_IO_BUFFER_VERSION` と同じ値です。
+
+#%end
 ### const MAPPED -> Integer
 
 バッファを仮想メモリ機構(Unix では匿名 mmap、Windows では VirtualAlloc)で確保することを表すフラグです。[m:IO::Buffer.new] の flags に指定します。
@@ -86,6 +107,7 @@ OS のページサイズをバイト数で表した値です。
 バッファが他のプロセスと共有されるメモリ領域を指していることを表すフラグです。
 #%end
 
+#%until 4.1
 ### const LOCKED -> Integer
 
 バッファがロックされていることを表すフラグです。
@@ -94,6 +116,7 @@ OS のページサイズをバイト数で表した値です。
 バッファは [m:IO::Buffer#locked] のブロックを実行している間ロックされます。
 ロックされているかどうかは [m:IO::Buffer#locked?] で調べられます。
 
+#%end
 ### const PRIVATE -> Integer
 
 バッファがコピーオンライトで確保されていることを表すフラグです。
@@ -195,7 +218,11 @@ Ruby 4.1 からは [c:IO::Buffer::Storage] のインスタンスを返します�
 
 - **param** `size` -- マップするバイト数を指定します。省略するとファイル全体をマップします。0 を指定した場合と空のファイルを指定した場合はエラーになります。
 
+#%since 4.1
+- **param** `offset` -- マップを開始する位置をファイルの先頭からのバイト数で指定します。[m:IO::Buffer::MAP_ALIGNMENT] の倍数である必要があります。
+#%else
 - **param** `offset` -- マップを開始する位置をファイルの先頭からのバイト数で指定します。指定できる値はシステム依存で、多くの環境ではページサイズの倍数である必要があります。
+#%end
 
 - **param** `flags` -- [m:IO::Buffer::READONLY] や [m:IO::Buffer::PRIVATE] を指定します。
 
@@ -1077,7 +1104,12 @@ buf = IO::Buffer.new(4)
 buf.locked { buf.resize(8) } # ~> IO::Buffer::LockedError
 ```
 
+#%until 4.1
 - **SEE** [m:IO::Buffer#locked?], [m:IO::Buffer::LOCKED]
+#%end
+#%since 4.1
+- **SEE** [m:IO::Buffer#locked?]
+#%end
 
 #%version 3.2...4.1
 ### def shared? -> bool
@@ -1294,7 +1326,13 @@ puts buf.hexdump(0, 11, 4)
 大きさが同じ場合の比較には C の `memcmp` を使い、その結果をそのまま返します。
 このため返る整数の絶対値に意味はありません。0 との大小だけを見てください。
 
+#%until 4.1
 [c:Comparable] を include しているため、`<` や `==` などの比較演算子も使えます。
+#%end
+#%since 4.1
+[c:Comparable] を include しているため、`<` などの比較演算子も使えます。
+`==` は [m:IO::Buffer#==] で定義されています。
+#%end
 
 - **param** `other` -- 比較対象のバッファを [c:IO::Buffer] で指定します。
 
@@ -1312,6 +1350,26 @@ p buf < IO::Buffer.for("abd")    # => true
 p(IO::Buffer.for("abc") <=> IO::Buffer.for("abz")) # => -23
 ```
 
+#%since 4.1
+### def ==(other) -> bool
+
+`other` が [c:IO::Buffer] で、大きさと内容が `self` と等しい場合に true を返します。
+
+`other` が [c:IO::Buffer] でない場合は、例外を発生させずに false を返します。
+
+- **param** `other` -- 比較対象のオブジェクトを指定します。
+
+```ruby
+buf = IO::Buffer.for("abc")
+
+p buf == IO::Buffer.for("abc") # => true
+p buf == IO::Buffer.for("ab")  # => false
+p buf == "abc"                 # => false
+```
+
+- **SEE** [m:IO::Buffer#<=>]
+
+#%end
 #%version 4.1...
 ### def read(io, offset = 0, length = nil) -> Integer
 #%end
