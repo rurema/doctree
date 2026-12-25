@@ -449,6 +449,10 @@ p Addrinfo.unix("/tmp/sock").unix_path     # => "/tmp/sock"
 ### def to_s -> String
 
 struct sockaddr をパックした形式の文字列に変換します。
+#%since 4.1
+
+`to_s` は非推奨で、`Warning[:deprecated]` が真のとき警告が出ます。`to_sockaddr` を使ってください。
+#%end
 
 ```ruby
 require 'socket'
