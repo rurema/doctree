@@ -1536,7 +1536,7 @@ http.ipaddr         # => "172.67.155.76"
 
 ブロックと一緒に呼びだされたときはエンティティボディを少しずつ文字列としてブロックに与えます。このとき戻り値の [c:Net::HTTPResponse] オブジェクトは有効な body を持ちません。
 
-QUERY メソッドは安全 (safe) かつ冪等 (idempotent) で、キャッシュ可能な HTTP メソッドとして [rfc:10008] で定義されています。リクエストの生成には `Net::HTTP::Query` オブジェクトが使われます。
+QUERY メソッドは安全 (safe) かつ冪等 (idempotent) で、キャッシュ可能な HTTP メソッドとして [rfc:10008] で定義されています。リクエストの生成には [c:Net::HTTP::Query] オブジェクトが使われます。
 
 dest は時代遅れの引数です。利用しないでください。
 dest を指定した場合にはボディを少しずつ取得して順次「dest << ボディの断片」を実行します。
@@ -1546,7 +1546,7 @@ dest を指定した場合にはボディを少しずつ取得して順次「des
 - **param** `initheader` -- リクエストの HTTP ヘッダをハッシュで指定します。
 - **param** `dest` -- 利用しないでください。
 
-- **SEE** [m:Net::HTTP#request_query]
+- **SEE** [m:Net::HTTP#request_query], [c:Net::HTTP::Query]
 
 #%end
 
@@ -1564,7 +1564,7 @@ dest を指定した場合にはボディを少しずつ取得して順次「des
 - **param** `data` -- 送るデータを文字列で指定します。
 - **param** `initheader` -- リクエストの HTTP ヘッダをハッシュで指定します。
 
-- **SEE** [m:Net::HTTP#query], [m:Net::HTTPResponse#read_body]
+- **SEE** [m:Net::HTTP#query], [m:Net::HTTPResponse#read_body], [c:Net::HTTP::Query]
 
 #%end
 
