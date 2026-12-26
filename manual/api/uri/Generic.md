@@ -182,6 +182,10 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 自身の user を設定します。
 
+#%since 3.2
+Ruby 3.2.10、3.3.10、3.4.7 以降では、設定済みの password は破棄されます。
+
+#%end
 - **param** `s` -- 自身の user を表す文字列を指定します。
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
@@ -214,6 +218,10 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 自身の host を設定します。
 
+#%since 3.2
+Ruby 3.2.10、3.3.10、3.4.7 以降では、設定済みの userinfo は破棄されます。
+
+#%end
 - **param** `s` -- 自身の host を表す文字列を指定します。
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
@@ -230,6 +238,10 @@ userinfo が「username:password」の形式である場合は、username 部を
 
 自身の port を設定します。
 
+#%since 3.2
+Ruby 3.2.10、3.3.10、3.4.7 以降では、設定済みの userinfo は破棄されます。
+
+#%end
 - **param** `s` -- 自身の port を表す文字列か整数を指定します。
 
 - **raise** `URI::InvalidComponentError` -- 不正な引数 s に対して発生します。
@@ -253,6 +265,10 @@ p u.host          # => "[::1]"
 
 自身の hostname を設定します。
 
+#%since 3.2
+Ruby 3.2.10、3.3.10、3.4.7 以降では、[m:URI::Generic#host=] と同様に、設定済みの userinfo は破棄されます。
+
+#%end
 このメソッドは引数に IPv6 アドレスを設定した場合は
 [m:URI::Generic#host] にブラケットを追加した文字列を設定しますがそれ以外は同じ処理を行います。
 
@@ -389,6 +405,10 @@ p URI('./').relative?                     # => true
 与えられたパス rel を自身へ連結します。
 連結しても自身が変化しなかった場合は nil を返します。
 
+#%since 3.2
+Ruby 3.2.10、3.3.10、3.4.7 以降では、自身が変化した場合、設定済みの userinfo は破棄されます。[m:URI::Generic#merge] が返すオブジェクトでは破棄されません。
+
+#%end
 [rfc:2396] の Section 5.2 の仕様に従います。
 rel が文字列の場合は URI.parse(rel) によって、URI に変換してから連結します。
 
