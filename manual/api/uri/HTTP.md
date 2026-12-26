@@ -115,6 +115,27 @@ p URI::HTTPS.build(host: 'www.example.com', path: '/foo/bar').origin
 
 #%end
 
+## Constants
+
+### const COMPONENT -> [Symbol]
+
+[c:URI::HTTP] で利用可能なコンポーネントの一覧です。
+
+```ruby title="例"
+require 'uri'
+p URI::HTTP::COMPONENT # => [:scheme, :userinfo, :host, :port, :path, :query, :fragment]
+```
+
+### const DEFAULT_PORT -> Integer
+
+デフォルトのポート (80) です。
+
 # class URI::HTTPS < URI::HTTP
 
 HTTPS URI を表すクラスです。
+
+## Constants
+
+### const DEFAULT_PORT -> Integer
+
+デフォルトのポート (443) です。

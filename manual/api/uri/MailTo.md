@@ -124,3 +124,18 @@ print mailto.to_mailtext
    Subject: subscribe
    Cc: myaddr
 ```
+
+## Constants
+
+### const COMPONENT -> [Symbol]
+
+[c:URI::MailTo] で利用可能なコンポーネントの一覧です。
+
+```ruby title="例"
+require 'uri'
+p URI::MailTo::COMPONENT # => [:scheme, :to, :headers]
+```
+
+### const DEFAULT_PORT -> nil
+
+[c:URI::MailTo] のデフォルトポート(nil)です。

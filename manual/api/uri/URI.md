@@ -142,7 +142,7 @@ require 'uri'
 p URI.regexp =~ "http://www.ruby-lang.org/"  # => 0
 ```
 
-### def URI.decode_www_form(str, enc=Encoding::UTF_8) -> [[String, String]]
+### def URI.decode_www_form(str, enc=Encoding::UTF_8, separator: '&', use__charset_: false, isindex: false) -> [[String, String]]
 
 文字列から URL-encoded form data をデコードします。
 
@@ -154,7 +154,7 @@ enc で指定したエンコーディングの文字列がパーセントエン�
 このメソッドは
 <https://url.spec.whatwg.org/#concept-urlencoded-parser>
 にもとづいて実装されています。
-そのため「&」区切りのみに対応していて、「;」区切りには対応していません。
+そのため既定では「&」区切りのみに対応していて、「;」区切りには対応していません(`separator` で区切りを変えられます)。
 
 ```ruby
 require 'uri'
@@ -169,8 +169,37 @@ p Hash[ary]           # => {"a"=>"2", "b"=>"3"}
 #%end
 ```
 
+`separator` を指定すると、「&」以外の文字列でペアを区切れます。
+
+```ruby
+require 'uri'
+p URI.decode_www_form('foo=0--bar=1--baz', separator: '--')
+# => [["foo", "0"], ["bar", "1"], ["baz", ""]]
+p URI.decode_www_form('a=1;b=2', separator: ';')
+# => [["a", "1"], ["b", "2"]]
+```
+
+`isindex` に真を与えると、最初のペアに「=」がない場合に、その文字列を値、キーを空文字列としたペアとして扱います。
+
+```ruby
+require 'uri'
+p URI.decode_www_form('hello&a=1')                  # => [["hello", ""], ["a", "1"]]
+p URI.decode_www_form('hello&a=1', isindex: true)   # => [["", "hello"], ["a", "1"]]
+```
+
+`use__charset_` に真を与えると、キーが `_charset_` で値が有効なエンコーディング名であるペアがあった場合に、`enc` の代わりにそのエンコーディングを使います。
+
+```ruby
+require 'uri'
+ary = URI.decode_www_form('_charset_=euc-jp&b=%A4%A2', use__charset_: true)
+p ary.last.last.encoding.name # => "CP51932"
+```
+
 - **param** `str` -- デコード対象の文字列
 - **param** `enc` -- エンコーディング
+- **param** `separator` -- ペアの区切りとなる文字列。デフォルトは `'&'` です
+- **param** `use__charset_` -- 真を与えると、`_charset_` というキーのペアの値を、エンコーディングとして使います。デフォルトは `false` です
+- **param** `isindex` -- 真を与えると、最初のペアが「=」を含まない場合に、キーが空文字列で値がその文字列のペアにします。デフォルトは `false` です
 - **raise** `ArgumentError` -- `str` が ASCII 文字以外を含む場合に発生します
 - **SEE** [m:URI.decode_www_form_component], [m:URI.encode_www_form]
 
@@ -360,16 +389,28 @@ p URI.scheme_list
 
 `self` が使うデフォルトのパーサを設定します。
 
-このメソッドを呼び出すと、[m:URI.parse] や [m:URI.split] などが使うパーサ(`URI::RFC3986_Parser` または `URI::RFC2396_Parser` のインスタンス)が切り替わります。同時に `URI::PARSER`・`URI::Parser` や、パーサが提供する正規表現に対応する定数群も、指定したパーサのものに更新されます。
+#%since 4.0
+このメソッドを呼び出すと、[m:URI.parse] や [m:URI.split] などが使うパーサ([c:URI::RFC3986_Parser] または [c:URI::RFC2396_Parser] のインスタンス)が切り替わります。同時に [m:URI::PARSER]・[m:URI::Parser] や、パーサが提供する正規表現に対応する定数群も、指定したパーサのものに更新されます。
+#%else
+このメソッドを呼び出すと、[m:URI::Parser] や、パーサが提供する正規表現に対応する定数群が、指定したパーサ([c:URI::RFC3986_Parser] または [c:URI::RFC2396_Parser] のインスタンス)のものに更新されます。[m:URI.parse] が返すオブジェクトの [m:URI::Generic#parser] は、[c:URI::RFC3986_Parser] のインスタンスのままです。
+#%end
 
-- **param** `parser` -- 設定するパーサを、`URI::RFC3986_Parser` または `URI::RFC2396_Parser` のインスタンスで指定します。省略した場合は `URI::RFC3986_PARSER` を設定します。
+- **param** `parser` -- 設定するパーサを、[c:URI::RFC3986_Parser] または [c:URI::RFC2396_Parser] のインスタンスで指定します。省略した場合は [m:URI::RFC3986_PARSER] を設定します。
 
 ```ruby title="例"
 require 'uri'
 URI.parser = URI::RFC2396_PARSER
+#%since 4.0
 p URI::PARSER.class      # => URI::RFC2396_Parser
+#%else
+p URI::Parser            # => URI::RFC2396_Parser
+#%end
 URI.parser = URI::RFC3986_PARSER
+#%since 4.0
 p URI::PARSER.class      # => URI::RFC3986_Parser
+#%else
+p URI::Parser            # => URI::RFC3986_Parser
+#%end
 ```
 
 #%end
@@ -426,3 +467,67 @@ URIとして指定できない文字にマッチする正規表現
 ```
 
 です。
+
+### const DEFAULT_PARSER -> URI::RFC2396_Parser | URI::RFC3986_Parser
+
+[c:URI::Generic] のコンストラクタの `parser` 引数などで、既定のパーサとして使われるオブジェクトです。
+
+#%since 3.4
+[m:URI::RFC3986_PARSER] と同じオブジェクト([c:URI::RFC3986_Parser] のインスタンス)です。
+#%else
+[c:URI::RFC2396_Parser] のインスタンスです。
+#%end
+
+```ruby title="例"
+require 'uri'
+#%since 3.4
+p URI::DEFAULT_PARSER.class # => URI::RFC3986_Parser
+#%else
+p URI::DEFAULT_PARSER.class # => URI::RFC2396_Parser
+#%end
+```
+
+### const RFC3986_PARSER -> URI::RFC3986_Parser
+{: since="2.2.0"}
+
+[rfc:3986] にもとづくパーサ([c:URI::RFC3986_Parser] のインスタンス)です。
+
+#%since 3.4
+### const RFC2396_PARSER -> URI::RFC2396_Parser
+
+[RFC:2396] にもとづくパーサ([c:URI::RFC2396_Parser] のインスタンス)です。
+
+#%end
+
+#%since 4.0
+### const PARSER -> URI::RFC2396_Parser | URI::RFC3986_Parser
+
+[m:URI.parser=] で設定された、現在のパーサです。
+
+[m:URI.parser=] を呼び出していない場合は [c:URI::RFC3986_Parser] のインスタンス([m:URI::RFC3986_PARSER] と同じオブジェクト)です。
+
+```ruby title="例"
+require 'uri'
+p URI::PARSER.class # => URI::RFC3986_Parser
+```
+
+#%end
+
+### const Parser -> Class
+
+パーサのクラスです。
+
+#%since 3.4
+デフォルトでは [c:URI::RFC3986_Parser] です。[m:URI.parser=] を呼び出すと、設定したパーサのクラスに変わります。
+#%else
+[c:URI::RFC2396_Parser] です。
+#%end
+
+```ruby title="例"
+require 'uri'
+#%since 3.4
+p URI::Parser # => URI::RFC3986_Parser
+#%else
+p URI::Parser # => URI::RFC2396_Parser
+#%end
+```
