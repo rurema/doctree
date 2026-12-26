@@ -354,7 +354,11 @@ Ruby の [m:Object#public_send] に近い動作です。
 break の C 用インターフェイスです。
 現在評価中のブロックから抜けます。
 
+#%since 4.1
+代表的には、[f:rb_block_call] のブロック関数の中で使います。
+#%else
 代表的には、rb_iterate の block_proc 中で使います。
+#%end
 
 ### void rb_iter_break_value(VALUE val)
 

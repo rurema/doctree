@@ -30,10 +30,14 @@ obj のクラスを返します。
 この場合の「クラス」とは C レベルのクラス、つまり RBasic 構造体の klass メンバの値です。
 また、構造体を持たない Fixnum などに対しても正常に働きます。
 
+#%until 4.1
 ### MACRO void CLONESETUP(VALUE clone, VALUE obj)
 
 OBJSETUP() の変種。
 clone を、obj から clone で作ったオブジェクトとして初期化します。
+
+Ruby 4.1 で削除されました。[feature:21768]
+#%end
 
 #%until 4.1
 ### MACRO void Data_Get_Struct(VALUE obj, type, type *svar)
@@ -96,7 +100,14 @@ Ruby 4.1 で削除されました。[feature:21768]
 
 ### MACRO void *DATA_PTR(VALUE dta)
 
+#%since 4.1
+`dta` から、それがラップしているポインタを取り出します。
+`RTYPEDDATA_DATA` と同じです。
+`struct RData` は非推奨です。`TypedData` の API を使ってください。
+[feature:21768]
+#%else
 実際は struct RData* 型である dta から、それがラップしているポインタを取り出します。
+#%end
 
 #%until 4.1
 ### MACRO VALUE Data_Wrap_Struct(VALUE klass, RUBY_DATA_FUNC mark, RUBY_DATA_FUNC free, void *sval)
@@ -132,16 +143,30 @@ my_s_new(klass)
 Ruby 4.1 で削除されました。[feature:21768]
 #%end
 
+#%until 4.1
 ### MACRO void DUPSETUP(dup, obj)
 
 OBJSETUP() の変種。
 dup を、obj から dup で作ったオブジェクトとして初期化します。
+
+Ruby 4.1 で削除されました。[feature:21768]
+#%end
 
 ### MACRO int FIX2INT(VALUE x)
 
 Fixnum を int に変換します。
 返り値が int の範囲から外れる場合は RangeError が発生します。
 
+#%since 4.1
+### MACRO rb_len_t FIX2LEN(VALUE x)
+
+Fixnum `x` を `rb_len_t` に変換します。
+`x` には Fixnum を指定してください。
+`rb_len_t` が `long` の環境では [f:FIX2LONG] と同じです。
+
+- **SEE** [f:rb_len_t], [f:LEN2FIX], [f:FIX2ULEN]
+
+#%end
 ### MACRO long FIX2LONG(VALUE x)
 
 Fixnum を long に変換します。
@@ -152,6 +177,17 @@ Fixnum は常に long に収まります。
 Fixnum を unsigned int に変換します。
 返り値が unsigned int の範囲から外れる場合は RangeError が発生します。
 
+#%since 4.1
+### MACRO rb_ulen_t FIX2ULEN(VALUE x)
+
+Fixnum `x` を `rb_ulen_t` に変換します。
+`x` には Fixnum を指定してください。
+範囲のチェックは行われず、負の Fixnum は大きな値になります。
+`rb_ulen_t` が `unsigned long` の環境では [f:FIX2ULONG] と同じです。
+
+- **SEE** [f:rb_ulen_t], [f:FIX2LEN]
+
+#%end
 ### MACRO unsigned long FIX2ULONG(VALUE x)
 
 Fixnum を unsigned long に変換します。
@@ -263,6 +299,14 @@ cが'0'から'9'のとき真。それ以外は偽。
 cが’0’から’9’、’a’から’f’、’A’から’F’のとき真。それ以外は偽。
 
 #%since 4.1
+### MACRO VALUE LEN2FIX(rb_len_t n)
+
+`rb_len_t` の値 `n` を Fixnum に変換します。
+`n` は Fixnum の範囲内でなければなりません。範囲外かもしれないときは [f:LEN2NUM] を使います。
+`rb_len_t` が `long` の環境では [f:LONG2FIX] と同じです。
+
+- **SEE** [f:rb_len_t], [f:FIX2LEN]
+
 ### MACRO VALUE LEN2NUM(rb_len_t n)
 
 `rb_len_t` の値 `n` を Fixnum か Bignum に変換します。
@@ -337,7 +381,7 @@ x が [c:Integer]、[c:Float] オブジェクトのいずれでもない場合�
 `rb_len_t` が `long` の環境では [f:NUM2LONG]、64 ビットの mswin では `NUM2LL` と同じです。
 `rb_len_t` の範囲に収まらないときは `RangeError` が発生します。
 
-- **SEE** [f:rb_len_t], [f:LEN2NUM]
+- **SEE** [f:rb_len_t], [f:LEN2NUM], [f:NUM2ULEN]
 #%end
 
 ### MACRO long long NUM2LL(VALUE x)
@@ -392,6 +436,16 @@ x が [c:Integer]、[c:Float] オブジェクトのいずれでもない場合�
 
 - **raise** `RangeError` -- x が unsigned int 型で表現できる値の範囲外であった場合に発生します。
 
+#%since 4.1
+### MACRO rb_ulen_t NUM2ULEN(VALUE x)
+
+`x` を `rb_ulen_t` に変換します。
+`rb_ulen_t` が `unsigned long` の環境では [f:NUM2ULONG]、64 ビットの mswin では [f:NUM2ULL] と同じです。
+範囲の扱いも同じで、`-1` のような負の Fixnum は例外にならず、大きな値になります。
+
+- **SEE** [f:rb_ulen_t], [f:NUM2LEN], [f:ULEN2NUM]
+
+#%end
 ### MACRO unsigned long long NUM2ULL(VALUE x)
 
 [c:Numeric] のオブジェクト `x` を、C の `unsigned long long` に変換します。
@@ -593,8 +647,17 @@ extconf.rb からは `RbConfig::SIZEOF["rb_len_t"]` で大きさを取得でき�
 
 ### MACRO struct RClass *RCLASS(VALUE obj)
 
+#%since 4.1
+### MACRO struct RTypedData *RDATA(VALUE obj)
+
+`RTYPEDDATA(obj)` と同じです。
+`struct RData` は非推奨です。`TypedData` の API を使ってください。
+[feature:21768]
+
+#%else
 ### MACRO struct RData *RDATA(VALUE obj)
 
+#%end
 ### MACRO type* REALLOC_N(var, type, n)
 
 type 型のメモリ領域 var のサイズを n 個に変更する。
@@ -727,11 +790,28 @@ Ruby は C の構造体を `malloc` で別に確保せず、オブジェクト�
 - 構造体へのポインタや構造体の内部を指すポインタを保持してはいけません。GC のコンパクションで無効になります。オブジェクトがスタック上にある間だけ、渡して使えます。C 側で生成したオブジェクトは `RB_GC_GUARD` で保護してください (Ruby から引数として渡されたオブジェクトなら不要です)。
 - [f:DATA_PTR]、`RTYPEDDATA_DATA`、`TypedData_Wrap_Struct` は使えません (`TypedData_Wrap_Struct` は `TypeError` になります)。`RTYPEDDATA_GET_DATA` か `TypedData_Get_Struct` を使います。
 - `dfree` で構造体そのものを free してはいけません。`RUBY_DEFAULT_FREE` は指定できます。
+#%since 4.1
+- `RUBY_TYPED_FREE_IMMEDIATELY` か [f:RUBY_TYPED_THREAD_SAFE_FREE] を指定する必要があります (どちらもないと `TypeError` になります)。
+- `dfree` に `NULL` と `RUBY_DEFAULT_FREE` 以外の関数を指定する場合は、[f:RUBY_TYPED_THREAD_SAFE_FREE] を指定しないと埋め込まれません (エラーにはならず、構造体は別に確保されます)。
+#%else
 - `RUBY_TYPED_FREE_IMMEDIATELY` も指定する必要があります (指定がないと `TypeError` になります)。
+#%end
 
 構造体の大きさが可変のときは、`TypedData_Make_Struct` の代わりに `rb_data_typed_object_zalloc` を使えます。
 #%end
 
+#%since 4.1
+### MACRO RUBY_TYPED_THREAD_SAFE_FREE
+
+`rb_data_type_t` の `flags` に指定するフラグで、`dfree` がスレッドセーフであることを宣言します。
+指定すると、GC は任意のスレッド (Ruby のスレッドでないものも含む) で、他の `dfree` の呼び出しや Ruby のコードと並行して `dfree` を呼ぶことがあります。
+共有している状態をスレッドセーフでない方法で扱う `dfree` には指定しないでください。構造体とそれだけが所有するメモリを `xfree` するだけの `dfree` はスレッドセーフです。
+このフラグは `RUBY_TYPED_FREE_IMMEDIATELY` の指定を兼ねます。
+[feature:22067]
+
+- **SEE** [f:RUBY_TYPED_EMBEDDABLE]
+
+#%end
 ### MACRO SafeStringValue(v)
 
 [f:StringValue] と同じく、val が String でなければ to_str メソッドを使って String に変換します。同時に rb_check_safe_str() によるチェックも行います。
@@ -799,7 +879,7 @@ obj の構造体型 ID を返します。
 `rb_ulen_t` の値 `n` を Fixnum か Bignum に変換します。
 `rb_ulen_t` が `unsigned long` の環境では [f:ULONG2NUM]、64 ビットの mswin では [f:ULL2NUM] と同じです。
 
-- **SEE** [f:rb_ulen_t], [f:LEN2NUM]
+- **SEE** [f:rb_ulen_t], [f:LEN2NUM], [f:NUM2ULEN]
 #%end
 
 ### MACRO VALUE ULL2NUM(unsigned long long n)
