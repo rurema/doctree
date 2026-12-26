@@ -13,15 +13,15 @@ mailto URI を表すクラスです。[RFC:2368]。
 引数で与えられた URI 構成要素から URI::MailTo オブジェクトを生成します。
 引数の正当性をチェックします。
 
-- **param** `ary` -- 構成要素を
-      [to, headers]
-という文字列の配列で与えます。headers は、以下のような文字列か配列で与えます。
-
-```text
-"subject=subscribe&cc=addr"
-  
-[["subject", "subscribe"], ["cc", "addr"]]
-```
+- **param** `ary` -- 構成要素を表す配列を与えます。要素は次の順です。
+  ```text
+        [to, headers]
+  ```
+           headers は、以下のような文字列か配列で与えます。
+  ```text
+        "subject=subscribe&cc=addr"
+        [["subject", "subscribe"], ["cc", "addr"]]
+  ```
 
 - **param** `hash` -- 構成要素をハッシュで与えます。ハッシュのキーは :to, :headers です。ハッシュの値は ary と同様です。
 
