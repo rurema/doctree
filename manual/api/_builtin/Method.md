@@ -511,6 +511,10 @@ Method オブジェクトが引数を取らなければ空の配列を返しま�
   ** で指定された残りのキーワード引数
 - **`:block`**:
   & で指定されたブロック引数
+#%since 4.1
+- **`:noblock`**:
+  `&nil` で指定された、ブロックを受け付けないという宣言
+#%end
 
   ```ruby title="例"
   m = Class.new{define_method(:m){|x, y=42, *other, k_x:, k_y: 42, **k_other, &b|}}.instance_method(:m)
@@ -518,6 +522,13 @@ Method オブジェクトが引数を取らなければ空の配列を返しま�
   p File.method(:symlink).parameters # => [[:req], [:req]]
   ```
 
+#%since 4.1
+  ```ruby invalid title="例: ブロックを受け付けないメソッド"
+  def foo(&nil); end
+  p method(:foo).parameters # => [[:noblock]]
+  ```
+
+#%end
 - **SEE** [m:Proc#parameters]
 
 ### def curry        -> Proc
