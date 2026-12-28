@@ -70,7 +70,7 @@ Ruby 4.1 から、 [c:IO::Buffer] は [d:spec/memory_view] をエクスポート
 - **`RUBY_MEMORY_VIEW_WRITABLE`** が指定された場合、 [m:IO::Buffer#readonly?] が偽であれば `readonly` が `false` になり、そうでなければエクスポートに失敗します。指定されない場合は `readonly` が `true` になります。
 - **`RUBY_MEMORY_VIEW_FORMAT`** が指定されると `format` が `"C"` になり、それ以外の場合は `NULL` になります。どちらもバイト列を意味します。
 - **`RUBY_MEMORY_VIEW_MULTI_DIMENSIONAL`** が指定されると `{ (要素数) }` という長さ 1 の `shape` が設定され、それ以外の場合は `NULL` になります。どちらも 1 次元配列を意味します。
-- **`RUBY_MEMORY_VIEW_STRIDES`** が指定されると `{ 1 }` という `strides` が設定され、それ以外の場合は `NULL` になります。どちらも contiguous な（連続配置の）配列を意味します。
+- **`RUBY_MEMORY_VIEW_STRIDES`** が指定されると `{ 1 }` という `strides` が設定され、それ以外の場合は `NULL` になります。どちらも contiguous な(連続配置の)配列を意味します。
 #%end
 
 ## Constants
