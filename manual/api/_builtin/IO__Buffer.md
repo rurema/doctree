@@ -63,7 +63,7 @@ Ruby 4.1 から、 [c:IO::Buffer] は [d:spec/memory_view] をエクスポート
 
 1 次元のバイト列としてエクスポートされます。[m:IO::Buffer#null?] が真であるバッファや無効になったスライスはエクスポートに失敗します。
 
-エクスポート中はロックされます。
+エクスポート中はロックされ、 [m:IO::Buffer#locked?] が真になります。詳細は [m:IO::Buffer#locked] を参照してください。
 
 `rb_memory_view_t` 構造体の一部のメンバの値は、 [f:rb_memory_view_get] に渡されるフラグによって異なります。
 
