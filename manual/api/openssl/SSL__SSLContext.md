@@ -52,6 +52,20 @@ SSLv2 は無効化して SSLv3 と TLSv1 の両方を有効化するためには
 - **param** `ssl_method` -- プロトコルを表す文字列もしくはシンボル
 - **SEE** [m:OpenSSL::SSL::SSLContext#ssl_version=]
 
+#%since 4.1
+### def OpenSSL::SSL::SSLContext.dtls -> OpenSSL::SSL::SSLContext
+
+DTLS 用の SSL コンテキストオブジェクトを生成します。
+
+生成したコンテキストは [c:OpenSSL::SSL::DTLSSocket] で使います。
+[m:OpenSSL::SSL::SSLContext#min_version=] や [m:OpenSSL::SSL::SSLContext#max_version=] には、`:DTLS1_2` のような DTLS のバージョンを指定します。
+
+OpenSSL 3.2 以降で DTLS が有効な場合にのみ利用できます。
+
+- **SEE** [m:OpenSSL::SSL::DTLSSocket.new]
+
+#%end
+
 ## Instance Methods
 
 ### def ciphers -> [[String, String, Integer, Integer]]
@@ -126,6 +140,10 @@ SSL_CTX_set_cipher_list の項を見てください。
 ```
 
 デフォルトは nil です。
+#%since 4.1
+
+[m:OpenSSL::SSL::SSLContext#cert_store=] との併用は非推奨です。併用すると [m:OpenSSL::SSL::SSLContext#setup] の際に警告が出て、`ca` のファイルの証明書は `cert_store` に指定した証明書ストアに追加されます。将来のバージョンではエラーになる予定です。代わりに [m:OpenSSL::X509::Store#add_file] で証明書ストアに追加し、`cert_store` だけを設定してください。
+#%end
 
 - **param** `ca` -- CA証明書ファイルのパス文字列
 - **SEE** [m:OpenSSL::SSL::SSLContext#ca_file=]
@@ -143,6 +161,10 @@ SSL_CTX_set_cipher_list の項を見てください。
 接続相手の証明書の検証のために使う、信頼している CA 証明書ファイルを含むディレクトリを設定します。
 
 そのディレクトリに含まれる証明書のファイル名は証明書のハッシュ値文字列でなければなりません。
+#%since 4.1
+
+[m:OpenSSL::SSL::SSLContext#cert_store=] との併用は非推奨です。併用すると [m:OpenSSL::SSL::SSLContext#setup] の際に警告が出て、`ca` のディレクトリは `cert_store` に指定した証明書ストアの検索対象に追加されます。将来のバージョンではエラーになる予定です。代わりに [m:OpenSSL::X509::Store#add_path] で証明書ストアに追加し、`cert_store` だけを設定してください。
+#%end
 
 - **param** `ca` -- CA 証明書ファイルを含むディレクトリ名文字列
 - **SEE** [m:OpenSSL::SSL::SSLContext#ca_path]
@@ -179,6 +201,11 @@ SSL_CTX_set_cipher_list の項を見てください。
 通常は [m:OpenSSL::SSL::SSLContext#ca_path=] や
 [m:OpenSSL::SSL::SSLContext#ca_file=] で証明書を設定しますが、
 CRL を使いたいなど、より詳細な設定をしたい場合にはこれを使います。
+#%since 4.1
+
+[m:OpenSSL::SSL::SSLContext#ca_file=] や [m:OpenSSL::SSL::SSLContext#ca_path=] との併用は非推奨です。
+併用すると [m:OpenSSL::SSL::SSLContext#setup] の際に警告が出ます。
+#%end
 
 デフォルトは nil (証明書ストアを指定しない)です。
 
@@ -228,7 +255,11 @@ proc{|sslsocket| ... }
 とその秘密鍵([c:OpenSSL::PKey::PKey])のペアの配列を返さなければなりません。
 
 証明書と鍵が見付からない場合は nil を返してください。
+#%since 4.1
+また、このコールバック内で例外が発生するとハンドシェイクは失敗し、その例外は [m:OpenSSL::SSL::SSLSocket#connect] などの呼び出し元に送出されます。
+#%else
 また、このコールバック内で例外が発生すると、適当な証明書が見付からなかったと判断されます。このとき例外は OpenSSL のライブラリによって握り潰されてしまいます。
+#%end
 
 デフォルトは nil で、コールバックなしを意味します。この場合はクライアント証明書は利用されません。
 
@@ -355,6 +386,10 @@ nil を指定すると OpenSSL のデフォルトのタイムアウト秒数(300
 [c:OpenSSL::X509::StoreContext] オブジェクトです。
 このコールバックには2つの役割があります。1つ目はコンテキストオブジェクトを調べることで詳細なエラー情報を得ることです。2つ目は検証をカスタマイズすることです。このコールバックが true を返すと、たとえ
 OpenSSL が検証失敗と判定しても、検証が成功したものと判断し証明書チェインの検証を続けます。逆に false を返すと、検証が失敗したものとみなされ検証を停止し、検証メソッドは検証失敗を返します。詳細なエラー情報を得たいだけの場合はコールバックは第一引数をそのまま返すようにしてください。
+#%since 4.1
+
+コールバック内で例外が発生すると検証は中断され、その例外は [m:OpenSSL::SSL::SSLSocket#connect] や [m:OpenSSL::SSL::SSLSocket#accept] などの呼び出し元に送出されます。
+#%end
 
 nil を設定するとデフォルトのコールバック(単に第一引数をそのまま返すだけ)
 が使われます。
@@ -1002,6 +1037,24 @@ Thread.new { svr.accept }
 - **param** `pkey` -- 一時的 DH 鍵交換で使う DH パラメータ([c:OpenSSL::PKey::DH] のインスタンス)
 - **raise** `OpenSSL::SSL::SSLError` -- `pkey` が DH 鍵でない場合や、設定に失敗した場合に発生します
 - **SEE** [m:OpenSSL::SSL::SSLContext#tmp_dh_callback=]
+
+#%end
+
+#%since 4.1
+### def srtp_profiles=(profiles)
+
+DTLS の `use_srtp` 拡張([RFC:5764])で使う SRTP プロテクションプロファイルのリストを設定します。
+
+このリストは DTLS の接続でのみ使われます。ハンドシェイクで選ばれたプロファイルは [m:OpenSSL::SSL::DTLSSocket#srtp_profile] で取得できます。
+
+```ruby title="例"
+require 'openssl'
+ctx = OpenSSL::SSL::SSLContext.dtls
+ctx.srtp_profiles = "SRTP_AEAD_AES_128_GCM:SRTP_AES128_CM_SHA1_80"
+```
+
+- **param** `profiles` -- コロン区切りのプロファイル名の文字列
+- **raise** `OpenSSL::SSL::SSLError` -- 設定に失敗した場合(未知のプロファイル名を指定した場合など)に発生します
 
 #%end
 
