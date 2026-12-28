@@ -24,16 +24,17 @@ Ruby 2.1ではRGenGCと呼ばれる新たなGCメカニズムが導入されま�
 #%end
 #%version 3.3...4.1
 - RUBY_GC_HEAP_n_INIT_SLOTS (default: 10000) - n 番のサイズプールに最初に確保されるスロット数。n は 0 から 4 まで。
+   つまり `RUBY_GC_HEAP_0_INIT_SLOTS`、`RUBY_GC_HEAP_1_INIT_SLOTS`、`RUBY_GC_HEAP_2_INIT_SLOTS`、`RUBY_GC_HEAP_3_INIT_SLOTS`、`RUBY_GC_HEAP_4_INIT_SLOTS` の 5 つがある。
    Ruby 3.3 で `RUBY_GC_HEAP_INIT_SLOTS` はこの変数に置き換えられ、指定しても無視される。
 #%end
 #%since 4.1
 - RUBY_GC_HEAP_INIT_BYTES (default: 2621440 = 2560KB) - main [c:Ractor] の各サイズプールに最初に確保する大きさ(バイト数)。
-   末尾に `k`、`m`、`g` を付けて指定することもできる。
-   Ruby 4.1 で `RUBY_GC_HEAP_INIT_SLOTS` と `RUBY_GC_HEAP_n_INIT_SLOTS` はこの変数に置き換えられ、指定しても無視される。
+   末尾に `k`、`m`、`g`(大文字の `K`、`M`、`G` でもよい)を付けると、それぞれ 1024 倍、1024 * 1024 倍、1024 * 1024 * 1024 倍の値になる。たとえば `4M` や `4m` は `4194304` と同じ。
+   Ruby 4.1 で `RUBY_GC_HEAP_INIT_SLOTS` と `RUBY_GC_HEAP_n_INIT_SLOTS`(`RUBY_GC_HEAP_0_INIT_SLOTS` から `RUBY_GC_HEAP_4_INIT_SLOTS` まで)はこの変数に置き換えられ、指定しても無視される。
 - RUBY_GC_RACTOR_HEAP_INIT_BYTES (default: 262144 = 256KB) - main 以外の [c:Ractor] の各サイズプールの初期の大きさ(バイト数)。
-   末尾に `k`、`m`、`g` を付けて指定することもできる。
+   末尾に `k`、`m`、`g`(大文字の `K`、`M`、`G` でもよい)を付けると、それぞれ 1024 倍、1024 * 1024 倍、1024 * 1024 * 1024 倍の値になる。たとえば `4M` や `4m` は `4194304` と同じ。
    この値は Ractor が存続する間の下限でもある。下回っているサイズプールは GC を実行せずに拡張され、GC もこの大きさに相当する空きは解放せずに再利用のために残す。
-   少数の長寿命な Ractor を使うプログラムでは、大きくする(たとえば `4M`)とよい。
+   少数の長寿命な Ractor を使うプログラムでは、大きくする(たとえば `RUBY_GC_RACTOR_HEAP_INIT_BYTES=4M` で 4MB にする)とよい。
    ただし main 以外のすべての Ractor のすべてのサイズプールに適用されるため、メモリ使用量は増える。
 #%end
 - RUBY_GC_HEAP_FREE_SLOTS (default: 4096) - GC後、必ずこの数の空きスロット数が確保される。
