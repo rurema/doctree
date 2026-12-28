@@ -68,11 +68,9 @@ sysclose といった [c:OpenSSL::SSL::SSLSocket] が提供するメソッドを
 - **param** `chomp` -- 真を指定すると各行の末尾の行区切り文字列を取り除きます
 #%end
 
+### def each_byte{|ch| ... } -> ()
 #%since 4.1
-### def each_byte{|ch| ... } -> ()
 ### def each_byte -> Enumerator
-#%else
-### def each_byte{|ch| ... } -> ()
 #%end
 
 現在の読み込み位置から 1 バイトずつ読み込み、それを文字列としてブロックの引数として呼び出します。
