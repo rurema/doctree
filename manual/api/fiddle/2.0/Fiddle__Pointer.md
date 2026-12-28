@@ -13,7 +13,13 @@ DL::CPtrとほぼ同じインターフェースを持ちます。
 
 [c:Fiddle::Pointer] は [d:spec/memory_view] をエクスポートします。
 
+#%since 4.1
+1 次元のバイト列としてエクスポートされます。
+
+[f:rb_memory_view_get] に `RUBY_MEMORY_VIEW_WRITABLE` フラグを渡すことで書き込み可能なメモリビューがエクスポートされます。元々のメモリ領域の書き込み可能性は検証されないため、自分で保証する必要があります。
+#%else
 1 次元の読み込み専用バイト列としてエクスポートされます。
+#%end
 
 ## Singleton Methods
 
