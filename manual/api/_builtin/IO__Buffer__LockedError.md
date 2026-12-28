@@ -15,4 +15,9 @@ buf.locked do |b|
 end
 ```
 
+#%until 4.1
 - **SEE** [c:IO::Buffer], [m:IO::Buffer::LOCKED]
+#%end
+#%since 4.1
+- **SEE** [c:IO::Buffer], [m:IO::Buffer#locked]
+#%end
