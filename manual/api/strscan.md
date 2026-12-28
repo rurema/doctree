@@ -1300,11 +1300,13 @@ p StringScanner::Version         # => "0.7.0"
 p StringScanner::Version.frozen? # => true
 ```
 
+#%until 4.1
 ### const Id -> String
 
 [c:StringScanner] クラスの詳しいバージョンを文字列で返します。
 この文字列は [m:Object#freeze] されています。
 
+#%end
 # class StringScanner::Error < StandardError
 
 スキャン中に発生したエラーをあらわす例外です。
