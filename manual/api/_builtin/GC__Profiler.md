@@ -129,10 +129,20 @@ GC.start
 p GC::Profiler.total_time # => 0.0011530000000000012
 ```
 
+#%since 4.1
+### def GC::Profiler.raw_data(limit: nil, since: nil) -> [Hash, ...] | nil
+#%else
 ### def GC::Profiler.raw_data -> [Hash, ...] | nil
+#%end
 
 GC のプロファイル情報を GC の発生ごとに [c:Hash] の配列
 (:GC_INVOKE_TIME が早いもの順)で返します。[c:GC::Profiler] が有効になっていない場合は nil を返します。
+#%since 4.1
+
+- **param** `limit` -- 返すレコード数の上限を整数で指定します。新しいものから最大この件数を返します。nil の場合は制限しません。
+- **param** `since` -- `:GC_SEQUENCE` の値を指定します。`:GC_SEQUENCE` がこの値より大きいレコードだけを返します。時刻ではありません。nil の場合は絞り込みません。
+- **raise** `ArgumentError` -- `limit` か `since` に負の整数を指定した場合に発生します。
+#%end
 
 ```text title="例"
 GC::Profiler.enable
@@ -140,14 +150,32 @@ GC.start
 GC::Profiler.raw_data
 # => [
   {
-#%since 3.4
+#%since 4.1
+     GC_SEQUENCE: 0,
+     GC_TIME: 0.0026633840000000186,
+     GC_INVOKE_TIME: 0.081058587,
+     GC_WALL_TIME: 0.002662668,
+     GC_INVOKE_WALL_TIME: 0.60157564,
+     GC_PAUSE_TIME: 0.002692845,
+     GC_STOP_TIME: 1.182e-06,
+     GC_STW_TIME: 0.002691663,
+     GC_MARK_WALL_TIME: 0.00249923,
+     GC_SWEEP_WALL_TIME: 0.000139292,
+     GC_COMPACT_WALL_TIME: 0.0,
+     HEAP_USE_SIZE: 891616,
+     HEAP_TOTAL_SIZE: 2485456,
+     HEAP_TOTAL_OBJECTS: 39368,
+     GC_IS_MARKED: true
+#%end
+#%version 3.4...4.1
      GC_TIME: 1.3000000000000858e-05,
      GC_INVOKE_TIME: 0.010634999999999999,
      HEAP_USE_SIZE: 289640,
      HEAP_TOTAL_SIZE: 588960,
      HEAP_TOTAL_OBJECTS: 14724,
      GC_IS_MARKED: false
-#%else
+#%end
+#%until 3.4
      :GC_TIME=>1.3000000000000858e-05,
      :GC_INVOKE_TIME=>0.010634999999999999,
      :HEAP_USE_SIZE=>289640,
@@ -186,6 +214,46 @@ GC::Profiler.raw_data
 
   GC がマークフェイズかどうか
 
+#%since 4.1
+Ruby 4.1 では以下のキーが追加されました。`WALL` を含むキーと `:GC_PAUSE_TIME`・`:GC_STOP_TIME`・`:GC_STW_TIME` は、CPU 時間ではなく実時間です。
+
+- **`:GC_SEQUENCE`**:
+
+  プロファイルレコードごとの通し番号。GC のたびに増えます
+
+- **`:GC_WALL_TIME`**:
+
+  `:GC_TIME` に対応する GC の処理時間(秒)
+
+- **`:GC_INVOKE_WALL_TIME`**:
+
+  Ruby が起動してから GC が起動するまでに経過した時間(秒)
+
+- **`:GC_PAUSE_TIME`**:
+
+  この GC によってプログラムの実行が止まっていた時間(秒)。`:GC_STOP_TIME` と `:GC_STW_TIME` の和です
+
+- **`:GC_STOP_TIME`**:
+
+  他の [c:Ractor] を停止させるのにかかった時間(秒)
+
+- **`:GC_STW_TIME`**:
+
+  他の [c:Ractor] が停止してから GC を抜けるまでの時間(秒)
+
+- **`:GC_MARK_WALL_TIME`**:
+
+  マークにかかった時間(秒)
+
+- **`:GC_SWEEP_WALL_TIME`**:
+
+  スイープにかかった時間(秒)。コンパクションの時間は含みません
+
+- **`:GC_COMPACT_WALL_TIME`**:
+
+  コンパクションにかかった時間(秒)。コンパクションをしなかった場合は 0.0 です
+
+#%end
 また、GC_PROFILE_MORE_DETAIL を有効にして Ruby をビルドした場合、以下のキーも参照できます。
 
 - :GC_MARK_TIME
@@ -197,7 +265,11 @@ GC::Profiler.raw_data
 - :HEAP_FREE_OBJECTS
 - :HAVE_FINALIZE
 
+#%since 4.1
+- **SEE** [m:GC::Profiler.report], [m:GC::Profiler.result], [m:GC::Profiler.configure]
+#%else
 - **SEE** [m:GC::Profiler.report], [m:GC::Profiler.result]
+#%end
 
 #%since 4.1
 ### def GC::Profiler.configure(max_records: 4096) -> nil
