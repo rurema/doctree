@@ -146,6 +146,10 @@ p Psych.load(yaml, permitted_classes: [Date]) == Date.new(2024, 1, 1)  # => true
 
 `yaml` がエイリアスを含んでいてキーワード引数 `aliases` が false の時、[c:Psych::BadAlias] 例外が発生します。
 
+#%since 4.1
+`yaml` が [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容の場合は、そのクラスを `permitted_classes` に含めていないと [c:Psych::DisallowedInstanceVariables] 例外が発生します。
+
+#%end
 クラスを制限せずに変換するには [m:Psych.unsafe_load] を使います。
 
 #%end
@@ -178,6 +182,9 @@ p Psych.load(yaml, permitted_classes: [Date]) == Date.new(2024, 1, 1)  # => true
 #%since 3.1
 - **raise** `Psych::DisallowedClass` -- `yaml` に `permitted_classes` で許可されていないクラスが含まれていたときに発生します
 - **raise** `Psych::BadAlias` -- `yaml` がエイリアスを含んでいて `aliases` が false のときに発生します
+#%end
+#%since 4.1
+- **raise** `Psych::DisallowedInstanceVariables` -- `yaml` が `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します
 #%end
 - **raise** `TypeError` -- `yaml` に nil を指定したときに発生します
 #%since 3.1
@@ -270,6 +277,27 @@ p Psych.safe_load yaml, aliases: true # => エイリアスが読み込まれる
 `yaml` がエイリアスを含んでいてキーワード引数 `aliases` が false の時、
 [c:Psych::BadAlias] 例外が発生します。
 
+#%since 4.1
+`yaml` が [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容の場合は、そのクラスを `permitted_classes` に含めていないと [c:Psych::DisallowedInstanceVariables] 例外が発生します。
+
+`permitted_classes` で許可したクラスのオブジェクトには、`yaml` の内容に従って任意のインスタンス変数が設定されます。新しいインスタンス変数名ごとに作られる [c:Symbol] はガベージコレクトされないため、信頼できない入力では、メモリ使用量が際限なく増えるおそれがあります。
+
+```ruby title="インスタンス変数を含む YAML の例"
+require 'psych'
+
+yaml = <<~YAML
+  --- !ruby/string
+  str: hello
+  "@foo": 1
+YAML
+Psych.safe_load(yaml) # ~> Psych::DisallowedInstanceVariables: Tried to set instance variables on unspecified class: String
+
+str = Psych.safe_load(yaml, permitted_classes: [String])
+p str                              # => "hello"
+p str.instance_variable_get(:@foo) # => 1
+```
+
+#%end
 `filename` はパース中に発生した例外のメッセージに用います。
 
 キーワード引数 `symbolize_names` に true を指定した場合はハッシュのキーを [c:Symbol] に変換して返します。
@@ -547,6 +575,9 @@ Ruby のオブジェクトに変換します。
 #%end
 - **param** `filename` -- ファイル名
 - **raise** `Psych::SyntaxError` -- YAMLドキュメントに文法エラーが発見されたときに発生します
+#%since 4.1
+- **raise** `Psych::DisallowedInstanceVariables` -- ファイルの内容が `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します
+#%end
 
 #%# Deprecated methods, no documents in psych lib
 #%# --- quick_emit
@@ -577,6 +608,9 @@ Ruby のオブジェクトに変換します。
 
 - **param** `filename` -- 読み込むファイルの名前
 - **raise** `Psych::SyntaxError` -- YAML ドキュメントに文法エラーが発見されたときに発生します
+#%since 4.1
+- **raise** `Psych::DisallowedInstanceVariables` -- ファイルの内容が `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します
+#%end
 - **SEE** [m:Psych.safe_load], [m:Psych.load_file]
 
 #%since 4.0
@@ -597,6 +631,9 @@ Ruby のオブジェクトに変換します。
 - **param** `aliases` -- エイリアスの読み込みを許可するかどうか
 - **raise** `Psych::DisallowedClass` -- `yaml` に `permitted_classes` で許可されていないクラスが含まれていたときに発生します
 - **raise** `Psych::BadAlias` -- `yaml` がエイリアスを含み、かつ `aliases` が false のときに発生します
+#%since 4.1
+- **raise** `Psych::DisallowedInstanceVariables` -- `yaml` が `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します
+#%end
 - **SEE** [m:Psych.safe_load], [m:Psych.load_stream]
 
 ```ruby title="例"
@@ -746,6 +783,14 @@ YAML の alias が不正である(本体が見つからない)というエラー
 
 [m:Psych.safe_load] などで、YAML ドキュメントにキーワード引数 `permitted_classes` で許可されていないクラスが含まれていたときに発生します。
 
+#%since 4.1
+# class Psych::DisallowedInstanceVariables < Psych::Exception
+
+許可されていないクラスのオブジェクトにインスタンス変数を設定しようとしたというエラーを表す例外です。
+
+[m:Psych.safe_load] などで、YAML ドキュメントが、キーワード引数 `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します。
+
+#%end
 # class Psych::SyntaxError < Psych::Exception
 
 YAML の文法エラーを表すクラスです。
