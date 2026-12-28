@@ -17,7 +17,7 @@ OpenSSL 3.2 以降で DTLS が有効な場合にのみ定義されます。
 ブロックするメソッドは、下位のソケットを待つ間に [m:OpenSSL::SSL::DTLSSocket#handle_events] を呼び出して再送を行います。
 [m:OpenSSL::SSL::SSLSocket#connect_nonblock] などのノンブロッキングのメソッドを使うプログラムは、ハンドシェイクの後も含めて、[m:OpenSSL::SSL::DTLSSocket#event_timeout] の秒数が経過したら [m:OpenSSL::SSL::DTLSSocket#handle_events] を呼び出す必要があります。
 
-```ruby invalid
+```ruby
 loop do
   case ssl.connect_nonblock(exception: false)
   when :wait_readable
