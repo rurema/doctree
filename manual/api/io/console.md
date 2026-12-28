@@ -389,7 +389,7 @@ prompt を指定した場合、読み込む前にそれを出力します。 `se
 prompt は標準エラー出力に出力します。読み込んだ文字列の末尾の改行は
 [m:String#chomp!] と同じ規則で取り除かれます。
 
-```ruby invalid
+```ruby
 require "io/console"
 STDIN.getpass("Enter password: ")
 ```

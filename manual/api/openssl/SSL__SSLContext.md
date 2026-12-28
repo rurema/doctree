@@ -778,7 +778,7 @@ end
 - **raise** `ArgumentError` -- `certificate` が公開鍵を含んでいない場合や、`pkey` が `certificate` の公開鍵と一致しない場合に発生します
 - **raise** `OpenSSL::SSL::SSLError` -- 証明書や秘密鍵の設定に失敗した場合に発生します
 
-```ruby invalid
+```ruby
 ctx.add_certificate(rsa_cert, rsa_pkey, [ca_intermediate_cert])
 ```
 
@@ -1027,7 +1027,7 @@ OpenSSL 1.1.0 未満ではこの機能はサポートされておらず、0 以�
 
 [m:OpenSSL::SSL::SSLContext#tmp_dh_callback=] よりもこちらの利用が推奨されます。
 
-```ruby invalid
+```ruby
 ctx = OpenSSL::SSL::SSLContext.new
 ctx.tmp_dh = OpenSSL::PKey::DH.generate(2048)
 svr = OpenSSL::SSL::SSLServer.new(tcp_svr, ctx)
