@@ -20,6 +20,9 @@ Net::HTTPRequest は抽象クラスなので実際にはサブクラスの
   - [c:Net::HTTP::Propfind]
   - [c:Net::HTTP::Patch]
   - [c:Net::HTTP::Proppatch]
+#%since 4.1
+  - [c:Net::HTTP::Query]
+#%end
   - [c:Net::HTTP::Trace]
   - [c:Net::HTTP::Unlock]
 
