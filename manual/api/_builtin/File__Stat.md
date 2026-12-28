@@ -114,6 +114,11 @@ Ruby 1.8 以降では、属性メソッドがシステムでサポートされ�
 ### def dev -> String
 
 デバイス番号(ファイルシステム)を返します。
+#%since 4.1
+
+Windows では、ボリュームシリアル番号を返します。
+そのため、`subst` コマンドで割り当てたドライブや UNC 共有を経由した別のパスでも、同じファイルであれば `dev` と `ino` が一致します。
+#%end
 
 ```ruby
 fs = File::Stat.new($0)
@@ -214,6 +219,10 @@ p fs.gid      # => 0
 ### def rdev -> Integer
 
 デバイスタイプ(スペシャルファイルのみ)を返します。
+#%since 4.1
+
+Windows では、[m:File::Stat#dev] と同じくボリュームシリアル番号を返します。
+#%end
 
 ```ruby
 fs = File::Stat.new($0)
