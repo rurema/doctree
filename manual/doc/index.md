@@ -4,8 +4,11 @@
 (Ruby Reference Manual、通称「るりま」/ rurema)です。
 
 - Ruby オフィシャルサイト <https://www.ruby-lang.org/ja/>
-#%since 4.1
+#%since 4.2
 - 開発版対応リファレンス
+#%end
+#%version 4.1
+- Ruby 4.1 対応リファレンス
 #%end
 #%version 4.0
 - Ruby 4.0 対応リファレンス
