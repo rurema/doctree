@@ -353,8 +353,12 @@ p Net::IMAP.config.open_timeout                     # => 30
 
 imap ライブラリに新たな認証方式を追加するために用います。
 
-通常は使う必要はないでしょう。もしこれを用いて認証方式を追加する場合は net/imap.rb の
-Net::IMAP::LoginAuthenticator などを参考にしてください。
+通常は使う必要はないでしょう。もしこれを用いて認証方式を追加する場合は
+#%since 3.3
+`Net::IMAP::SASL::LoginAuthenticator` などを参考にしてください。
+#%else
+`Net::IMAP::LoginAuthenticator` などを参考にしてください。
+#%end
 
 - **param** `auth_type` -- 認証の種類(文字列)
 - **param** `authenticator` -- 認証クラス(Class オブジェクト)
@@ -2629,15 +2633,22 @@ quota の情報を表すオブジェクトです。
 
 ### def mailbox -> String
 
-quota が設定されているメールボックスの名前を返します。
+quota が設定されている quota root の名前を返します。
 
-### def usage -> Integer
+メソッド名は `mailbox` ですが、返すのはメールボックスの名前ではありません。
+1 つの quota root が複数のメールボックスに適用されることも、1 つのメールボックスに複数の quota root が適用されることもあります。
 
-現在のメールボックス内の使用量を返します。
+### def usage -> String | nil
 
-### def quota -> Integer
+現在の使用量を、10 進数の文字列で返します。
 
-メールボックスに指定されている上限値を返します。
+サーバの応答に使用量が含まれていない場合は nil を返します。
+
+### def quota -> String | nil
+
+指定されている上限値を、10 進数の文字列で返します。
+
+サーバの応答に上限値が含まれていない場合は nil を返します。
 
 #%since 4.1
 # class Net::IMAP::QuotaData < Data
