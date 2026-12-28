@@ -754,9 +754,15 @@ YJITは、環境変数 `RUBY_YJIT_ENABLE` を設定しても有効にできま�
   サイドエグジットの位置を記録します。
 
 #%end
-#%since 4.0
+#%version 4.0...4.1
 #### ZJIT のオプション (実験的)
 
+#%end
+#%since 4.1
+#### ZJIT のオプション
+
+#%end
+#%since 4.0
 - **`--zjit`**:
 
   デフォルトの設定でZJITを有効にします。[c:RubyVM::ZJIT] も参照してください。YJITとZJITを同時に有効にすることはできません。
