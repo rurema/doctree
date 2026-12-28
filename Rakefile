@@ -5,8 +5,8 @@ OLD_VERSIONS = %w[
   1.8.7 1.9.3
   2.0.0 2.1.0 2.2.0 2.3.0 2.4.0 2.5.0 2.6.0 2.7.0
 ]
-SUPPORTED_VERSIONS = %w[3.0 3.1 3.2 3.3 3.4 4.0]
-UNRELEASED_VERSIONS = %w[4.1]
+SUPPORTED_VERSIONS = %w[3.0 3.1 3.2 3.3 3.4 4.0 4.1]
+UNRELEASED_VERSIONS = %w[4.2]
 # メンテナンスが継続している最古のバージョン。これより古い版の静的 HTML には
 # bitclust statichtml --eol-warning で警告バナーを表示する。
 # EOL 状況は https://www.ruby-lang.org/ja/downloads/branches/ を参照して更新する
@@ -86,11 +86,12 @@ end
 
 # RBS 型シグネチャ（rurema/bitclust#321）を取り込む対象バージョン →
 # ruby/rbs のタグ（その版に同梱される rbs の系列）。表に無いバージョンには
-# 取り込まない（シグネチャ表示は 4.0 以降のみ）。4.1 は rbs 4.0 系を
-# 追随中なので、4.1 リリース時に同梱される rbs の確定タグへ更新する
+# 取り込まない（シグネチャ表示は 4.0 以降のみ）。4.2 は rbs 4.4 系を
+# 追随中なので、4.2 リリース時に同梱される rbs の確定タグへ更新する
 RBS_TAGS = {
   "4.0" => "v3.10.0",
-  "4.1" => "v4.0.3",
+  "4.1" => "v4.4.0",
+  "4.2" => "v4.4.0",
 }
 RBS_CHECKOUT_BASE = ENV.fetch("RBS_CHECKOUT_BASE", "/tmp")
 RBS_CHECKOUT_MUTEX = Mutex.new

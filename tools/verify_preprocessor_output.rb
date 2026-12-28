@@ -12,7 +12,7 @@
 #
 # ■ 使い方
 #   ruby tools/verify_preprocessor_output.rb BASE_DIR WORK_DIR
-#   ruby tools/verify_preprocessor_output.rb BASE_DIR WORK_DIR --versions 3.0,3.1,3.2,3.3,3.4,4.0,4.1,9.9
+#   ruby tools/verify_preprocessor_output.rb BASE_DIR WORK_DIR --versions 3.0,3.1,3.2,3.3,3.4,4.0,4.1,4.2,9.9
 #
 #   BASE_DIR / WORK_DIR  それぞれ直下に manual/ を持つディレクトリ
 #                        (比較元・比較先。例: 変換前を展開した一時ディレクトリと、
