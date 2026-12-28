@@ -209,6 +209,8 @@ SSL/TLS での接続には OpenSSL と [lib:openssl] が使える必要があり
 #%end
 #%version 3.3...3.4
 `open_timeout` で接続が確立するまで待つ秒数を、`idle_response_timeout` で IDLE の応答を待つ秒数を指定します。
+Ruby 3.3.9 以降に付属する net-imap 0.4.21 以降では、`max_response_size` でサーバの応答 1 つの大きさの上限(バイト数)も指定できます。
+詳しくは [m:Net::IMAP#max_response_size] を参照してください。
 
 #%end
 #%since 4.0
@@ -261,6 +263,11 @@ verify は接続先を検証するかを真偽値で設定します。
     省略時は SSL/TLS を使わず接続します。
     これで渡せるパラメータは
     [m:OpenSSL::SSL::SSLContext#set_params] と同じです。
+#%version 3.2...3.3
+  - :max_response_size サーバの応答 1 つの大きさの上限(バイト数)を指定します。
+    Ruby 3.2.9 以降に付属する net-imap 0.3.9 以降で使えます。
+    詳しくは [m:Net::IMAP#max_response_size] を参照してください。
+#%end
 これの :ssl パラメータを使うことで、OpenSSL のパラメータを詳細に調整できます。
 
 ```ruby title="例"
