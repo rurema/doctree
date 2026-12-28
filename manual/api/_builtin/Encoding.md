@@ -1197,7 +1197,11 @@ Ruby の Unicode 対応(大文字・小文字の変換や正規表現の Unicode
 Ruby のバージョンによって値は変わります。
 
 ```ruby
+#%since 4.1
+p Encoding::UNICODE_VERSION # => "18.0.0"
+#%else
 p Encoding::UNICODE_VERSION # => "17.0.0"
+#%end
 ```
 
 #%end

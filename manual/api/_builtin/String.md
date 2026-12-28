@@ -1100,8 +1100,14 @@ salt には、以下の様になるべくランダムな文字列を選ぶべき
 
 注意:
 
+#%since 4.1
+  - Ruby 2.6 から非推奨になっており、Ruby 4.2 で削除される予定です。呼び出すと警告が出ます。
+    より安全な bcrypt や argon2 の gem への移行を推奨します。引き続き必要な場合は、警告の出ない
+    string-crypt gem の使用を検討してください。
+#%else
   - Ruby 2.6 から非推奨になったため、引き続き必要な場合は
     string-crypt gem の使用を検討してください。
+#%end
   - crypt の処理は [man:crypt(3)] の実装に依存しています。
     従って、crypt で処理される内容の詳細や salt の与え方については、
     利用環境の [man:crypt(3)] 等を見て確認してください。
@@ -1112,6 +1118,9 @@ salt には、以下の様になるべくランダムな文字列を選ぶべき
 
 - **param** `salt` --    文字列を暗号化するための鍵となる文字列。
              英数字・「.」・「/」のいずれかで構成される 2 バイト以上の文字列
+#%since 4.1
+- **raise** `NotImplementedError` -- [man:crypt(3)] が利用できない環境で呼び出した場合に発生します。
+#%end
 
 ```ruby title="例"
 # パスワードの暗号化
@@ -3194,16 +3203,27 @@ p str   # => "f"
 [m:Array#pack] で生成された文字列をテンプレート文字列 template にしたがってアンパックし、それらの要素を含む配列を返します。
 
 - **param** `template` --    pack テンプレート文字列
+#%since 4.1
+- **param** `offset` --      `template` に従った展開を始める位置を、文字列の先頭からのバイト数で指定します。負の値は文字列の末尾から数えた位置を表します。デフォルトは 0 です。
+#%else
 #%since 3.1
 - **param** `offset` --      `template` に従った展開を始める位置を、文字列の先頭からのバイト数で指定します。デフォルトは 0 です。
 #%end
+#%end
 - **return** --            オブジェクトの配列
 #%since 3.1
+#%since 4.1
+- **raise** `ArgumentError` -- `offset` が文字列の長さより大きい場合、または負の値で文字列の先頭より前の位置を指す場合に発生します。
+#%else
 - **raise** `ArgumentError` -- `offset` が負の場合、または文字列の長さより大きい場合に発生します。
+#%end
 
 ```ruby title="例: offset を指定"
 p "\x01\x02\x03".unpack("C", offset: 1)  # => [2]
 p "abc".unpack("C*", offset: 3)           # => []
+#%since 4.1
+p "abc".unpack("C*", offset: -2)          # => [98, 99]
+#%end
 "\x01".unpack("C", offset: 5)             # ~> ArgumentError: offset outside of string
 ```
 
@@ -3956,9 +3976,14 @@ unpackは配列を返しますがunpack1は配列の1つ目の要素のみを返
 #%end
 
 - **param** `format` -- pack テンプレート文字列
+#%since 4.1
+- **param** `offset` -- `format` に従った展開を始める位置を、文字列の先頭からのバイト数で指定します。負の値は文字列の末尾から数えた位置を表します。デフォルトは 0 です。
+- **raise** `ArgumentError` -- `offset` が文字列の長さより大きい場合、または負の値で文字列の先頭より前の位置を指す場合に発生します。
+#%else
 #%since 3.1
 - **param** `offset` -- `format` に従った展開を始める位置を、文字列の先頭からのバイト数で指定します。デフォルトは 0 です。
 - **raise** `ArgumentError` -- `offset` が負の場合、または文字列の長さより大きい場合に発生します。
+#%end
 #%end
 
 ```ruby title="例"
@@ -3971,6 +3996,9 @@ p "ABC".unpack("C*")  # => [65, 66, 67]
 ```ruby title="例: offset を指定"
 p "\x01\x02\x03".unpack1("C", offset: 2)  # => 3
 p "abc".unpack1("a*", offset: 3)           # => ""
+#%since 4.1
+p "abc".unpack1("a*", offset: -2)          # => "bc"
+#%end
 ```
 
 #%end

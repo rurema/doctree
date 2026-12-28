@@ -966,8 +966,14 @@ pack は暗号になりやすい面があることを考慮し、pack を使い�
 - **IPアドレス**:
   ```ruby
   require 'socket'
+#%since 4.1
+  require 'ipaddr'
+  address = Addrinfo.getaddrinfo("localhost", nil, :INET).first
+  IPAddr.new(address.ip_address).hton.unpack("C4").join(".")
+#%else
   official_hostname, alias_hostnames, address_family, *address_list = Socket.gethostbyname("localhost")
   address_list.find {|address| address.size == 4 }.unpack("C4").join(".")
+#%end
   # => "127.0.0.1"
 
   "127.0.0.1".split(".").collect {|c| c.to_i}.pack("C4")
