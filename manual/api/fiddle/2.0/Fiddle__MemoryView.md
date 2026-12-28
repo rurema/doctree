@@ -29,28 +29,117 @@ end
 
 ポインタには `shape` などがないため、 1 次元のバイト列としてエクスポートされています。
 
+#%since 4.1
+## Constants
+
+### const SIMPLE -> Integer
+
+特に何も要求しないことを示すフラグです。
+
+### const WRITABLE -> Integer
+
+書き込み可能なメモリビューを要求するフラグです。
+
+### const FORMAT -> Integer
+
+要素のフォーマット([m:Fiddle::MemoryView#format])を要求するフラグです。
+
+### const MULTI_DIMENSIONAL -> Integer
+
+多次元配列の情報([m:Fiddle::MemoryView#shape])を要求するフラグです。
+
+### const STRIDES -> Integer
+
+ストライド([m:Fiddle::MemoryView#strides])の情報を要求するフラグです。[m:Fiddle::MemoryView::MULTI_DIMENSIONAL] を含みます。
+
+### const ROW_MAJOR -> Integer
+
+行優先で連続して配置されたメモリビューを要求するフラグです。[m:Fiddle::MemoryView::STRIDES] を含みます。
+
+### const COLUMN_MAJOR -> Integer
+
+列優先で連続して配置されたメモリビューを要求するフラグです。[m:Fiddle::MemoryView::STRIDES] を含みます。
+
+### const ANY_CONTIGUOUS -> Integer
+
+行優先か列優先のいずれかで連続して配置されたメモリビューを要求するフラグです。値は [m:Fiddle::MemoryView::ROW_MAJOR] と [m:Fiddle::MemoryView::COLUMN_MAJOR] のビット OR です。
+
+### const INDIRECT -> Integer
+
+入れ子になった配列([m:Fiddle::MemoryView#sub_offsets])の情報を要求するフラグです。[m:Fiddle::MemoryView::STRIDES] を含みます。
+
+#%end
 ## Singleton Methods
 
+#%since 4.1
+### def Fiddle::MemoryView.new(target, flags = Fiddle::MemoryView::SIMPLE) -> Fiddle::MemoryView
+#%else
 ### def Fiddle::MemoryView.new(target) -> Fiddle::MemoryView
+#%end
 
 `target` がエクスポートしたメモリビューを保持し、 Ruby レイヤから各メンバにアクセスできるようにします。
 
 - **param** `target` -- メモリビューをエクスポートするオブジェクトを指定します。
+#%since 4.1
+
+- **param** `flags` -- 要求するメモリビューの種類を、[m:Fiddle::MemoryView::WRITABLE] などの定数で指定します。省略した場合は [m:Fiddle::MemoryView::SIMPLE] です。
+               [c:Fiddle::Pointer] がエクスポートできるのは、`SIMPLE` と `WRITABLE` を指定した場合だけです。
+#%end
 
 - **raise** `ArgumentError` -- メモリビューを取得できない場合に発生します。
+#%since 4.1
 
+```ruby title="例: 書き込み可能なメモリビュー"
+require "fiddle"
+
+ptr = Fiddle::Pointer["Hello"]
+view = Fiddle::MemoryView.new(ptr)
+p view.readonly? # => true
+view.release
+
+view = Fiddle::MemoryView.new(ptr, Fiddle::MemoryView::WRITABLE)
+p view.readonly? # => false
+view.release
+```
+
+#%end
+
+#%since 4.1
+### def Fiddle::MemoryView.export(target, flags = Fiddle::MemoryView::SIMPLE) {|view| ... } -> object
+#%else
 ### def Fiddle::MemoryView.export(target) {|view| ... } -> object
+#%end
 
 `target` がエクスポートしたメモリビューを示す [c:Fiddle::MemoryView] を作り、ブロック引数として渡します。ブロックが終了すると [#release](m:Fiddle::MemoryView#release) を呼び、メモリビューを解放します。
 
 ブロックの結果を返します。
 
 - **param** `target` -- メモリビューをエクスポートするオブジェクトを指定します。
+#%since 4.1
+
+- **param** `flags` -- 要求するメモリビューの種類を、[m:Fiddle::MemoryView::WRITABLE] などの定数で指定します。省略した場合は [m:Fiddle::MemoryView::SIMPLE] です。
+               [c:Fiddle::Pointer] がエクスポートできるのは、`SIMPLE` と `WRITABLE` を指定した場合だけです。
+#%end
 
 - **raise** `ArgumentError` -- メモリビューを取得できない場合に発生します。
 
 - **raise** `LocalJumpError` -- ブロックを渡さなかった場合に発生します。
 
+#%since 4.1
+### def Fiddle::MemoryView.available?(target) -> bool
+
+`target` がメモリビューをエクスポートできる場合は true を、そうでない場合は false を返します。
+
+- **param** `target` -- 調べるオブジェクトを指定します。
+
+```ruby title="例"
+require "fiddle"
+
+p Fiddle::MemoryView.available?(Fiddle::Pointer["Hello"]) # => true
+p Fiddle::MemoryView.available?("Hello")                  # => false
+```
+
+#%end
 ## Instance Methods
 
 ### def release -> nil

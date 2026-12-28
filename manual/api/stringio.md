@@ -307,6 +307,10 @@ p $_                    # => nil
 現在の行番号を n にセットします。
 
 - **param** `n` -- 行番号を整数で指定します。
+#%since 4.1
+
+- **raise** `IOError` -- close されている場合や、読み込み用にオープンされていない場合に発生します。
+#%end
 
 ### def pid    -> nil
 
@@ -520,7 +524,12 @@ p sio.read                      # => "foo"
 
 - **param** `offset` -- 移動させたいバイト数を整数で指定します。
 
+#%since 4.1
 - **param** `whence` -- 以下のいずれかの定数を指定します。
+  それぞれ代わりに `:SET`、`:CUR`、`:END` を指定することもできます。
+#%else
+- **param** `whence` -- 以下のいずれかの定数を指定します。
+#%end
 
 - IO::SEEK_SET: ファイルの先頭から (デフォルト)
 - IO::SEEK_CUR: 現在のファイルポインタから
@@ -698,6 +707,10 @@ p a.string                     # => "aaae"
 - **param** `int_enc` -- 無視されます。[c:IO] クラスの API との互換性のために用意されています。
 
 - **param** `opt` -- 無視されます。[c:IO] クラスの API との互換性のために用意されています。
+#%since 4.1
+
+- **raise** `IOError` -- close されている場合に発生します。
+#%end
 
 ### def external_encoding -> Encoding
 
