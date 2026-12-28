@@ -63,14 +63,14 @@ Ruby 4.1 から、 [c:IO::Buffer] は [d:spec/memory_view] をエクスポート
 
 1 次元のバイト列としてエクスポートされます。[m:IO::Buffer#null?] が真であるバッファや無効になったスライスはエクスポートに失敗します。
 
-エクスポート中はロックされます。
+エクスポート中はロックされ、 [m:IO::Buffer#locked?] が真になります。詳細は [m:IO::Buffer#locked] を参照してください。
 
 `rb_memory_view_t` 構造体の一部のメンバの値は、 [f:rb_memory_view_get] に渡されるフラグによって異なります。
 
 - **`RUBY_MEMORY_VIEW_WRITABLE`** が指定された場合、 [m:IO::Buffer#readonly?] が偽であれば `readonly` が `false` になり、そうでなければエクスポートに失敗します。指定されない場合は `readonly` が `true` になります。
 - **`RUBY_MEMORY_VIEW_FORMAT`** が指定されると `format` が `"C"` になり、それ以外の場合は `NULL` になります。どちらもバイト列を意味します。
-- **`RUBY_MEMORY_VIEW_MULTI_DIMENSIONAL`** が指定されると `{ (要素数) }` という長さ 1 の `shape` が設定され、それ以外の場合は `NULL` になります。どちらも 1 次元配列を意味します。
-- **`RUBY_MEMORY_VIEW_STRIDES`** が指定されると `{ 1 }` という `strides` が設定され、それ以外の場合は `NULL` になります。どちらも contiguous な（連続配置の）配列を意味します。
+- **`RUBY_MEMORY_VIEW_MULTI_DIMENSIONAL`** が指定されると `{ n }` ( `n` はメモリビューの要素数 = バイト数)という長さ 1 の `shape` が設定され、それ以外の場合は `NULL` になります。どちらも 1 次元配列を意味します。
+- **`RUBY_MEMORY_VIEW_STRIDES`** が指定されると `{ 1 }` という `strides` が設定され、それ以外の場合は `NULL` になります。どちらも contiguous な(連続配置の)配列を意味します。また、このフラグは `RUBY_MEMORY_VIEW_MULTI_DIMENSIONAL` も含み、指定されると `shape` も設定されます。
 #%end
 
 ## Constants
