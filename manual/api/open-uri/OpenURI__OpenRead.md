@@ -8,18 +8,18 @@ library: open-uri
 ## Instance Methods
 
 ### def open(mode = 'r', perm = nil, options = {})                 -> StringIO
-### def open(mode = 'r', perm = nil, options = {}){|sio| ... }     -> nil
+### def open(mode = 'r', perm = nil, options = {}){|sio| ... }     -> object
 
 自身が表すリソースを取得して [c:StringIO] オブジェクトとして返します。
 [m:OpenURI.open_uri](self, *rest, &block) と同じです。
 
-ブロックを与えた場合は [c:StringIO] オブジェクトを引数としてブロックを評価します。ブロックの終了時に StringIO は close されます。nil を返します。
+ブロックを与えた場合は [c:StringIO] オブジェクトを引数としてブロックを評価します。ブロックの終了時に StringIO は close されます。ブロックの値を返します。
 
 返り値である StringIO オブジェクトは [c:OpenURI::Meta] モジュールで extend されています。
 
 - **param** `mode` -- モードを文字列で与えます。[m:Kernel?.open] と同じです。
 
-- **param** `perm` -- 無視されます。
+- **param** `perm` -- 整数を指定しても無視されます。`mode` や `perm` に `nil` を指定すると [c:ArgumentError] が発生するので、指定しない場合は引数ごと省略します。
 
 - **param** `options` -- ハッシュを与えます。
 
