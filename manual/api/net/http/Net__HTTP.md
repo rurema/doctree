@@ -39,7 +39,7 @@ no_proxy の文字列に address のホスト名やIPアドレスが含まれて
 
 - **param** `address` -- 接続するホスト名を文字列で指定します。
 - **param** `port` -- 接続するポート番号を指定します。
-- **param** `proxy_addr` -- プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。省略した場合には直接接続します。
+- **param** `proxy_addr` -- プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。`nil` を指定すると直接接続します。
 - **param** `proxy_port` -- プロクシのポートを指定します。
 - **param** `proxy_user` -- プロクシの認証のユーザ名を指定します。省略した場合には認証はなされません。
 - **param** `proxy_pass` -- プロクシの認証のパスワードを指定します。
@@ -48,8 +48,8 @@ no_proxy の文字列に address のホスト名やIPアドレスが含まれて
 - **param** `proxy_use_ssl` -- プロクシとの接続に SSL/TLS を使うかどうかを指定します。接続先に SSL/TLS を使う場合([m:Net::HTTP#use_ssl=])にだけ効きます。`proxy_addr` に `:ENV` を指定した場合は無視されます。[m:Net::HTTP#proxy_use_ssl=] も参照してください。
 #%end
 
-### def Net::HTTP.start(address, port = 80, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil) -> Net::HTTP
-### def Net::HTTP.start(address, port = 80, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil) {|http| .... } -> object
+### def Net::HTTP.start(address, port = nil, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, opt = {}) -> Net::HTTP
+### def Net::HTTP.start(address, port = nil, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, opt = {}) {|http| .... } -> object
 
 新しい [c:Net::HTTP] オブジェクトを生成し、
 TCP コネクション、 HTTP セッションを開始します。
@@ -61,19 +61,29 @@ TCP コネクション、 HTTP セッションを開始します。
 
 proxy_addr に :ENV を指定すると環境変数 http_proxy からプロクシの URI を取り出し利用します。環境変数 http_proxy が定義されていない場合にはプロクシは利用しません。
 
-このメソッドは以下と同じです。
+`opt` を指定しない場合、このメソッドは以下と同じです。
 
 ```ruby title="例"
 require 'net/http'
 Net::HTTP.new(address, port, proxy_addr, proxy_port, proxy_user, proxy_pass).start(&block)
 ```
 
+最後の引数にハッシュを渡すと `opt` とみなされ、接続を開始する前に、各キーと同じ名前の代入メソッド([m:Net::HTTP#use_ssl=]、[m:Net::HTTP#open_timeout=]、[m:Net::HTTP#read_timeout=] など)を呼びます。対応する代入メソッドがないキーは無視されます。
+
+```ruby title="opt を指定する例"
+require 'net/http'
+Net::HTTP.start('www.example.org', use_ssl: true, read_timeout: 10) {|http|
+  http.get('/')
+}
+```
+
 - **param** `address` -- 接続するホスト名を文字列で指定します。
-- **param** `port` -- 接続するポート番号を指定します。
-- **param** `proxy_addr` -- プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。省略した場合には直接接続します。
+- **param** `port` -- 接続するポート番号を指定します。省略した場合は 80、`opt` の `use_ssl` が真の場合は 443 です。
+- **param** `proxy_addr` -- プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。`nil` を指定すると直接接続します。
 - **param** `proxy_port` -- プロクシのポートを指定します。
 - **param** `proxy_user` -- プロクシの認証のユーザ名を指定します。省略した場合には認証はなされません。
 - **param** `proxy_pass` -- プロクシの認証のパスワードを指定します。
+- **param** `opt` -- 接続の設定を [c:Hash] で指定します。`use_ssl` が真の場合、`verify_mode` を指定しなければ [m:OpenSSL::SSL::VERIFY_PEER] を使います。
 - **raise** `Net::OpenTimeout` -- 接続がタイムアウトしたときに発生します
 - **SEE** [m:Net::HTTP.new], [m:Net::HTTP#start]
 
@@ -187,9 +197,9 @@ POST します。
 #%# このメソッドは obsolete です。
 
 #%since 3.4
-### def Net::HTTP.Proxy(address, port = 80, user = nil, pass = nil, use_ssl = nil) -> Class
+### def Net::HTTP.Proxy(address = :ENV, port = 80, user = nil, pass = nil, use_ssl = nil) -> Class
 #%else
-### def Net::HTTP.Proxy(address, port = 80, user = nil, pass = nil) -> Class
+### def Net::HTTP.Proxy(address = :ENV, port = 80, user = nil, pass = nil) -> Class
 #%end
 
 Proxy 経由で http サーバに接続するためのクラスを作成し返します。
@@ -215,7 +225,7 @@ proxy_class.start('www.example.org') {|h|
 }
 ```
 
-- **param** `address` -- プロクシのホスト名を文字列で与えます。
+- **param** `address` -- プロクシのホスト名を文字列で与えます。省略した場合や `:ENV` を指定した場合は、環境変数 `http_proxy` からプロクシの設定を取り出し利用します。
 - **param** `port` -- プロクシのポート番号を与えます。
 - **param** `user` -- プロクシの認証のユーザ名を与えます。省略した場合には認証はなされません。
 - **param** `pass` -- プロクシの認証のパスワードを与えます。
