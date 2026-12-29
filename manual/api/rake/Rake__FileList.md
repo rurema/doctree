@@ -195,8 +195,11 @@ end
 ```
 
 ### def pathmap(spec = nil) -> Rake::FileList
+### def pathmap(spec = nil) {|str| ... } -> Rake::FileList
 
 各要素に [m:String#pathmap] を適用した新しい [c:Rake::FileList] を返します。
+
+ブロックを指定した場合は、[m:String#pathmap] にそのブロックを渡します。`spec` の `%{pattern,replacement}` という指定で `replacement` が `*` のときは、`pattern` にマッチした部分がブロックに渡され、ブロックの戻り値に置き換えられます。
 
 ```ruby
 # Rakefile での記載例とする
@@ -205,6 +208,7 @@ task default: :test_rake_app
 task :test_rake_app do
   file_list = FileList.new("test1.rb", "test2.rb", "test3.rb")
   p file_list.pathmap("%n") # => ["test1", "test2", "test3"]
+  p file_list.pathmap("%{test,*}p") { |str| str.upcase } # => ["TEST1.rb", "TEST2.rb", "TEST3.rb"]
 end
 ```
 
