@@ -57,14 +57,18 @@ include:
 
 - **param** `upper_bound` -- 新しい上界を整数または nil で指定します。 nil は上界がなく無限に素数を列挙すべきであることを意味します。
 
-### def with_index{|prime, index| ... }      -> self
-### def each_with_index{|prime, index| ... } -> self
-### def with_index      -> Enumerator
-### def each_with_index -> Enumerator
+### def with_index(offset = 0){|prime, index| ... } -> object
+### def each_with_index{|prime, index| ... }        -> self
+### def with_index(offset = 0) -> Enumerator
+### def each_with_index        -> Enumerator
 
 与えられたブロックに対して、素数を0起点の連番を渡して評価します。
 
-- **return** -- ブロックを与えられた場合は self を返します。 ブロックを与えられなかった場合は Enumerator を返します。
+[m:Prime::PseudoPrimeGenerator#with_index] に `offset` を指定すると、連番は `offset` 起点になります。
+
+- **param** `offset` -- 連番の開始値を整数で指定します。省略した場合は 0 です。
+
+- **return** -- ブロックを与えられた場合は self を返します。 ブロックを与えられなかった場合は Enumerator を返します。ただし、`offset` に 0 以外を指定してブロックを与えた場合は、[m:Prime::PseudoPrimeGenerator#each] にブロックを渡したときの戻り値を返します。
 
 ```ruby title="例"
 require 'prime'
@@ -76,6 +80,13 @@ end
 #    [3, 1]
 #    [5, 2]
 #    [7, 3]
+Prime::EratosthenesGenerator.new.with_index(1) do |prime, index|
+  break if prime > 5
+  p [prime, index]
+end
+# => [2, 1]
+#    [3, 2]
+#    [5, 3]
 ```
 
 - **SEE** [m:Enumerator#with_index]
