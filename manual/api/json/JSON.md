@@ -296,9 +296,18 @@ end
 
 与えられたオブジェクトを一行の JSON 形式の文字列に変換して返します。
 
-このメソッドは循環参照のチェックを無効にしています。また、
-[m:JSON::NaN], [m:JSON::Infinity], [m:JSON::MinusInfinity] を生成することがあります。
+#%since 4.0
+このメソッドは [m:JSON?.generate] と同じ処理を行うので、循環参照のあるオブジェクトを指定すると [c:JSON::NestingError] 例外が発生します。
+#%else
+#%version 3.3...3.4
+このメソッドでは、循環参照のあるオブジェクトなど、ネストが 100 を超えるオブジェクトを指定すると [c:JSON::NestingError] 例外が発生します。
+#%else
+このメソッドは循環参照のチェックを無効にしています。
 このため容易に無限ループを発生させることができるので、気をつけてください。
+#%end
+#%end
+
+[m:JSON::NaN], [m:JSON::Infinity], [m:JSON::MinusInfinity] を生成しようとすると、デフォルトでは [c:JSON::GeneratorError] 例外が発生します。
 
 fast_unparse は将来削除される予定です。
 
