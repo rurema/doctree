@@ -41,13 +41,15 @@ log.info 'this line will be logged via syslog(3)'
 
 ## Class Methods
 
-### def Syslog::Logger.new(program_name = 'ruby') -> Syslog::Logger
+### def Syslog::Logger.new(program_name = 'ruby', facility = nil) -> Syslog::Logger
 
 [c:Syslog::Logger] オブジェクトを初期化します。
 
 - **param** `program_name` -- [c:Logger] との互換性のために用意されています。
                     プログラム名を文字列で指定できますが、最初の
                     [c:Syslog::Logger] の初期化時のみ、指定した値がセットされます(syslog の仕様で 1 つのプログラム名のみが採用されます)。
+
+- **param** `facility` -- このオブジェクトがログを出力するときのファシリティを `Syslog::LOG_LOCAL0` などの定数で指定します。`nil` の場合は、内部の [c:Syslog] オブジェクトのファシリティを使います。
 
 ### def Syslog::Logger.syslog -> Syslog
 
