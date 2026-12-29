@@ -146,9 +146,11 @@ Ruby プログラムの字句解析器です。
 
 - **raise** `SyntaxError` -- `raise_errors` が true で、解析する Ruby プログラムに文法エラーがある場合に発生します。
 
-### def parse(raise_errors: false) -> [[Integer, Integer], Symbol, String, Ripper::Lexer::State]
+### def parse(raise_errors: false) -> [Ripper::Lexer::Elem]
 
 自身の持つ Ruby プログラムをトークンに分割し、そのリストを返します。ただし [m:Ripper::Lexer#lex] と違い、結果をソートしません。
+
+配列の要素は [m:Ripper::Lexer#scan] の要素と同じく、位置・イベント名・トークン文字列・状態を保持するオブジェクトです。
 
 ライブラリ内部で使用します。
 
