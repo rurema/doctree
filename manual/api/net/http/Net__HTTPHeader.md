@@ -120,12 +120,12 @@ p res.get_fields('accept-ranges') # => ["none"]
 
 ### def fetch(key) -> String
 ### def fetch(key, default) -> String
-### def fetch(key) {|hash| .... } -> String
+### def fetch(key) {|key| .... } -> String
 
 key ヘッダフィールドを返します。
 
 たとえばキー 'content-length' に対しては  '2048'
-のような文字列が得られます。キーが存在しなければ nil を返します。
+のような文字列が得られます。
 
 該当するキーが登録されていない時には、引数 default が与えられていればその値を、ブロックが与えられていればそのブロックを評価した値を返します。
 
