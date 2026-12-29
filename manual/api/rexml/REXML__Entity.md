@@ -133,6 +133,9 @@ p REXML::Entity.matches?('<!ELEMENT br EMPTY >') # => false
 
 外部実体(external entity)宣言の場合は nil を返します。
 
+#%since 4.1
+- **raise** `REXML::ParseException` -- 実体の参照が循環している場合に発生します。
+#%end
 - **SEE** [m:REXML::Entity#value], [m:REXML::Entity#normalized]
 
 ### def normalized -> String | nil

@@ -109,6 +109,9 @@ filter でアンエスケープしない実体の実体名を文字列配列で�
 #%else
 - **raise** `RuntimeError` -- 実体参照の展開による文字列の増分が [m:REXML::Security.entity_expansion_text_limit] を越えた場合に発生します
 #%end
+#%since 4.1
+- **raise** `REXML::ParseException` -- 実体の参照が循環している場合に発生します。
+#%end
 
 ```ruby
 require 'rexml/text'
