@@ -224,13 +224,14 @@ verify_or_params がハッシュでない場合には、接続時に生成され
 [m:OpenSSL::SSL::SSLContext#set_params] に
 
 ```text
-{ :verify_mode => verify_or_params, :ca_path => certs }
+{ :verify_mode => verify_or_params }
 ```
 
 というハッシュが渡されます。
+`certs` がファイルのパスの場合は `:ca_file`、ディレクトリのパスの場合は `:ca_path` として `certs` がこのハッシュに追加されます。どちらでもない場合、`certs` は無視されます。
 
 - **param** `verify_or_params` -- SSLの設定のハッシュ、もしくは SSL の verify_mode
-- **param** `certs` -- SSL の ca_path
+- **param** `certs` -- CA 証明書のファイル、または CA 証明書を置いたディレクトリのパス
 
 - **SEE** [m:Net::POP3.disable_ssl], [m:Net::POP3.use_ssl?]
 
@@ -284,13 +285,14 @@ verify_or_params がハッシュでない場合には、接続時に生成され
 [m:OpenSSL::SSL::SSLContext#set_params] に
 
 ```text
-{ :verify_mode => verify_or_params, :ca_path => certs }
+{ :verify_mode => verify_or_params }
 ```
 
 というハッシュが渡されます。
+`certs` がファイルのパスの場合は `:ca_file`、ディレクトリのパスの場合は `:ca_path` として `certs` がこのハッシュに追加されます。どちらでもない場合、`certs` は無視されます。
 
 - **param** `verify_or_params` -- SSLの設定のハッシュ、もしくは SSL の設定の verify_mode。ハッシュの場合は `:port` キーで接続先のポート番号も指定できます
-- **param** `certs` -- SSL の設定の ca_path
+- **param** `certs` -- CA 証明書のファイル、または CA 証明書を置いたディレクトリのパス
 - **param** `port` -- `verify_or_params` がハッシュでない場合の接続先のポート番号。`nil` の場合はポートを変更しません
 
 - **SEE** [m:Net::POP3.enable_ssl], [m:Net::POP3#disable_ssl], [m:Net::POP3#use_ssl?]
