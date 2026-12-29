@@ -95,7 +95,7 @@ Files this context is found in
 
 - **param** `an_attribute` -- [c:RDoc::Attr] オブジェクトを指定します。
 
-### def add_class(class_type, name, superclass) -> RDoc::SingleClass | RDoc::NormalClass
+### def add_class(class_type, name, superclass = '::Object') -> RDoc::SingleClass | RDoc::NormalClass
 
 引数で指定したクラスを追加します。
 
@@ -104,22 +104,19 @@ Files this context is found in
 
 - **param** `name` -- クラス名を文字列で指定します。
 
-- **param** `superclass` -- 追加するクラスの親クラスを [c:RDoc::NormalClass] オブジェクトで指定します。
+- **param** `superclass` -- 追加するクラスの親クラスの名前を文字列で指定します。省略した場合は `'::Object'` です。
 
-### def add_class_or_module(collection, class_type, name, superclass = nil) -> RDoc::NormalClass | RDoc::SingleClass | RDoc::NormalModule
+### def add_class_or_module(mod, self_hash, all_hash) -> RDoc::NormalClass | RDoc::SingleClass | RDoc::NormalModule
 
-collection に name で指定したクラス、モジュールを追加します。
+クラス、モジュール `mod` を self の子として追加し、`mod` を返します。
 
-- **param** `collection` -- クラス、モジュールを追加する先を [c:Hash] オブジェクトで指定します。
+- **param** `mod` -- 追加する [c:RDoc::NormalClass]、[c:RDoc::SingleClass]、[c:RDoc::NormalModule] オブジェクトを指定します。
 
-- **param** `class_type` -- 追加するクラス、モジュールを [c:RDoc::NormalClass]、
-                  [c:RDoc::SingleClass]、[c:RDoc::NormalModule] オブジェクトのいずれかで指定します。
+- **param** `self_hash` -- self が持つクラスまたはモジュールの [c:Hash] オブジェクト(`classes_hash` または `modules_hash`)を指定します。`mod` の名前をキーにして登録します。
 
-- **param** `name` -- クラス名を文字列で指定します。
+- **param** `all_hash` -- すべてのクラスまたはモジュールを登録する [c:Hash] オブジェクト(`RDoc::Store` の `classes_hash` または `modules_hash`)を指定します。`mod` の完全な名前をキーにして登録します。
 
-- **param** `superclass` -- 追加するクラスの親クラスを [c:RDoc::NormalClass] オブジェクトで指定します。
-
-既に登録済みであった場合は、引数で指定した情報で内容を更新します。ただし、`RDoc::CodeObject#done_documenting` が true を返す場合、何も行われません。
+`RDoc::CodeObject#done_documenting` が true を返す場合、`self_hash` と `all_hash` への登録は行いません。
 
 ### def add_constant(const) -> ()
 
@@ -221,10 +218,9 @@ this context
 
 - **param** `name` -- モジュールの名前を文字列で指定します。
 
-### def find_symbol(symbol, method=nil)
+### def find_symbol(symbol)
 
-Look up the given symbol. If method is non-nil, then we assume
-the symbol references a module that contains that method
+Look up the given symbol.
 
 ### def initialize_methods_etc -> ()
 

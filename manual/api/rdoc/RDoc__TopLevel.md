@@ -12,28 +12,27 @@ library:
 
 ## Class Methods
 
-### def RDoc::TopLevel.new(file_name) -> RDoc::TopLevel
+### def RDoc::TopLevel.new(absolute_name, relative_name = absolute_name) -> RDoc::TopLevel
 
 自身を初期化します。
 
-- **param** `file_name` -- ファイル名を文字列で指定します。
+- **param** `absolute_name` -- ファイルの絶対パスを文字列で指定します。
+
+- **param** `relative_name` -- ソースディレクトリからの相対パスを文字列で指定します。省略した場合は `absolute_name` と同じです。
 
 ## Instance Methods
 
-### def add_class_or_module(collection, class_type, name, superclass) -> RDoc::NormalClass | RDoc::SingleClass | RDoc::NormalModule
+### def add_class_or_module(mod, self_hash, all_hash) -> RDoc::NormalClass | RDoc::SingleClass | RDoc::NormalModule
 
-collection に name で指定したクラス、モジュールを追加します。
+クラス、モジュール `mod` を self の子として追加し、`mod` を返します。
 
-- **param** `collection` -- クラス、モジュールを追加する先を [c:Hash] オブジェクトで指定します。
+- **param** `mod` -- 追加する [c:RDoc::NormalClass]、[c:RDoc::SingleClass]、[c:RDoc::NormalModule] オブジェクトを指定します。
 
-- **param** `class_type` -- 追加するクラス、モジュールを [c:RDoc::NormalClass]、
-                  [c:RDoc::SingleClass]、[c:RDoc::NormalModule] オブジェクトのいずれかで指定します。
+- **param** `self_hash` -- self が持つクラスまたはモジュールの [c:Hash] オブジェクト(`classes_hash` または `modules_hash`)を指定します。`mod` の名前をキーにして登録します。
 
-- **param** `name` -- クラス名を文字列で指定します。
+- **param** `all_hash` -- すべてのクラスまたはモジュールを登録する [c:Hash] オブジェクト(`RDoc::Store` の `classes_hash` または `modules_hash`)を指定します。`mod` の完全な名前をキーにして登録します。
 
-- **param** `superclass` -- 追加するクラスの親クラスを [c:RDoc::NormalClass] オブジェクトで指定します。
-
-既に登録済みであった場合は、引数で指定した情報で内容を更新します。ただし、`RDoc::CodeObject#done_documenting` が true を返す場合、何も行われません。
+`RDoc::CodeObject#done_documenting` が true を返す場合、`self_hash` と `all_hash` への登録は行いません。
 
 ### def find_local_symbol(name) -> RDoc::NormalClass | RDoc::SingleClass | RDoc::NormalModule | RDoc::AnyMethod | RDoc::Alias | RDoc::Attr | RDoc::Constant
 
