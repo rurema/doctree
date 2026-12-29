@@ -231,7 +231,7 @@ src がディレクトリの場合はその中身を再帰的にコピーしま�
 
 - **param** `remove_destination` -- 真を指定すると、コピー先にファイルやシンボリックリンクがある場合は削除してからコピーします。偽の場合、普通のファイルをシンボリックリンクにコピーすると、リンク先のファイルに書き込みます。
 
-### module_function def copy_file(src, dest, preserve = false, dereference_root = true) -> ()
+### module_function def copy_file(src, dest, preserve = false, dereference = true) -> ()
 
 ファイル src の内容を dest にコピーします。
 
@@ -241,7 +241,7 @@ src がディレクトリの場合はその中身を再帰的にコピーしま�
 
 - **param** `preserve` -- preserve が真のときは更新時刻と、可能なら所有ユーザ・所有グループもコピーします。
 
-- **param** `dereference_root` -- dereference_root が真のときは src についてだけシンボリックリンクの指す内容をコピーします。偽の場合はシンボリックリンク自体をコピーします。
+- **param** `dereference` -- `src` がシンボリックリンクで `preserve` が真の場合に、コピーする属性の取得元を指定します。真の場合はリンク先の属性をコピーします。偽の場合は、リンク自体の所有ユーザ・所有グループと、環境が対応していれば権限をコピーし、更新時刻はコピーしません。コピーする内容は、この引数の値に関わらずリンク先のファイルのものです。
 
 ### module_function def copy_stream(src, dest) -> ()
 
@@ -380,7 +380,7 @@ FileUtils.cd('/bin')
 FileUtils.ln(%w(cp mv mkdir), '/usr/bin')
 ```
 
-### module_function def cp_lr(src, dest, noop: nil, verbose: nil, dereference_root: true, remove_destination: false)
+### module_function def cp_lr(src, dest, noop: nil, verbose: nil, dereference_root: true, remove_destination: false) -> ()
 
 src へのハードリンク dest を作成します。
 src がディレクトリの場合、再帰的にリンクします。
