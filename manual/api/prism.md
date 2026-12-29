@@ -480,15 +480,27 @@ p Prism.lex_ripper("1 + 2")
 
 #%end
 
+#%since 3.4
 ### module_function def load(source, serialized, freeze = false) -> Prism::ParseResult
+#%else
+### module_function def load(source, serialized) -> Prism::ParseResult
+#%end
 
 `source` と、それを prism でシリアライズした文字列 `serialized` から構文木を復元し、[c:Prism::ParseResult] として返します。
 
-[m:Prism?.dump] や [m:Prism?.dump_file] で得たシリアライズ済み文字列を、それを生成したときと同じ `source` と組み合わせてデシリアライズするために使います。`freeze` に true を指定すると、復元した構文木の各ノードを frozen にします。
+[m:Prism?.dump] や [m:Prism?.dump_file] で得たシリアライズ済み文字列を、それを生成したときと同じ `source` と組み合わせてデシリアライズするために使います。
+#%since 3.4
+`freeze` に true を指定すると、復元した構文木の各ノードを frozen にします。
+#%end
+#%version 3.4...4.0
+`freeze` は Ruby 3.4.6 以降で指定できます。
+#%end
 
 - **param** `source` -- `serialized` を生成したときに使ったソースコードの文字列を指定します。
 - **param** `serialized` -- [m:Prism?.dump] などで得たシリアライズ済みの文字列を指定します。
+#%since 3.4
 - **param** `freeze` -- true を指定すると復元した構文木を frozen にします。省略した場合は false です。
+#%end
 
 ```ruby title="例"
 require "prism"
