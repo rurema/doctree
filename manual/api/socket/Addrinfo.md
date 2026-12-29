@@ -503,8 +503,10 @@ p Addrinfo.unix("/tmp/sock").family_addrinfo("/tmp/sock2")
 - **param** `path` -- Unix domain socket のパス
 
 ### def connect_from(host, port, timeout: nil) -> Socket
+### def connect_from(path, timeout: nil) -> Socket
 ### def connect_from(addrinfo, timeout: nil) -> Socket
 ### def connect_from(host, port, timeout: nil){|sock| ... } -> object
+### def connect_from(path, timeout: nil){|sock| ... } -> object
 ### def connect_from(addrinfo, timeout: nil){|sock| ... } -> object
 
 引数で指定されたアドレスから自身のアドレスへソケットを接続します。
@@ -535,6 +537,7 @@ Addrinfo.tcp("www.ruby-lang.org", 80).connect_from(Addrinfo.tcp("0.0.0.0", 4649)
 
 - **param** `host` -- ホスト(IP アドレスもしくはホスト名)
 - **param** `port` -- ポート番号(整数)もしくはサービス名(文字列)
+- **param** `path` -- 接続元の Unix domain socket のパス。self が Unix domain socket のアドレスの場合は、`host` と `port` の代わりに指定します
 - **param** `addrinfo` -- 接続元のアドレス情報([c:Addrinfo] オブジェクト)。self とプロトコルファミリ・ソケットタイプが一致している必要があります
 - **param** `timeout` -- 接続確立のタイムアウト秒数
 - **raise** `ArgumentError` -- addrinfo のプロトコルファミリ・ソケットタイプが self と一致しない場合に発生します
@@ -554,8 +557,10 @@ Addrinfo.tcp("www.ruby-lang.org", 80).connect_from(Addrinfo.tcp("0.0.0.0", 4649)
 - **raise** `Errno::ETIMEDOUT` -- timeout で指定した時間内に接続が確立しなかった場合に発生します
 
 ### def connect_to(host, port, timeout: nil) -> Socket
+### def connect_to(path, timeout: nil) -> Socket
 ### def connect_to(addrinfo, timeout: nil) -> Socket
 ### def connect_to(host, port, timeout: nil){|sock| ... } -> object
+### def connect_to(path, timeout: nil){|sock| ... } -> object
 ### def connect_to(addrinfo, timeout: nil){|sock| ... } -> object
 
 自身のアドレスから指定したホストへソケット接続します。
@@ -569,6 +574,7 @@ Addrinfo.tcp("www.ruby-lang.org", 80).connect_from(Addrinfo.tcp("0.0.0.0", 4649)
 
 - **param** `host` -- ホスト(IP アドレスもしくはホスト名)
 - **param** `port` -- ポート番号(整数)もしくはサービス名(文字列)
+- **param** `path` -- 接続先の Unix domain socket のパス。self が Unix domain socket のアドレスの場合は、`host` と `port` の代わりに指定します
 - **param** `addrinfo` -- 接続先のアドレス情報([c:Addrinfo] オブジェクト)。self とプロトコルファミリ・ソケットタイプが一致している必要があります
 - **param** `timeout` -- 接続確立のタイムアウト秒数
 - **raise** `ArgumentError` -- addrinfo のプロトコルファミリ・ソケットタイプが self と一致しない場合に発生します

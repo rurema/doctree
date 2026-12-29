@@ -148,9 +148,9 @@ p c.getsockopt(:IP, :TTL).int # => 64
 ```
 
 #%since 3.3
-### def recv(maxlen, flags = 0) -> String | nil
+### def recv(maxlen, flags = 0, outbuf = nil) -> String | nil
 #%else
-### def recv(maxlen, flags = 0) -> String
+### def recv(maxlen, flags = 0, outbuf = nil) -> String
 #%end
 
 ソケットからデータを受け取り、文字列として返します。
@@ -171,6 +171,11 @@ TCP や UNIXSocket のようなストリームソケットでは、接続が閉�
 - **param** `maxlen` -- 受け取る文字列の最大の長さを指定します。
 
 - **param** `flags` -- [man:recv(2)] を参照してください。
+
+- **param** `outbuf` -- 受け取ったデータを格納する文字列を指定します。指定した場合は `outbuf` を返します。
+#%since 3.3
+  戻り値が `nil` の場合、`outbuf` は変更されません。
+#%end
 
 - **raise** `IOError` --
 
