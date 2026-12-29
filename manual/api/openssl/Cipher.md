@@ -364,7 +364,7 @@ AES の鍵長を整数もしくは文字列(256 or "256") bit で、モードを
 鍵長 128 ビットの AES 暗号を表すクラス
 
 ## Class Methods
-### def OpenSSL::Cipher::AES128.new(mode) -> OpenSSL::Cipher::AES128
+### def OpenSSL::Cipher::AES128.new(mode = "CBC") -> OpenSSL::Cipher::AES128
 
 鍵長 128 ビット AES 暗号オブジェクトを生成し、返します。
 
@@ -372,14 +372,14 @@ AES の鍵長を整数もしくは文字列(256 or "256") bit で、モードを
 
 指定可能なモードは [m:OpenSSL::Cipher.ciphers] で取得できます。
 
-- **param** `mode` -- モード文字列
+- **param** `mode` -- モード文字列。省略すると `"CBC"` です
 
 # class OpenSSL::Cipher::AES192 < OpenSSL::Cipher
 
 鍵長 192 ビットの AES 暗号を表すクラス
 
 ## Class Methods
-### def OpenSSL::Cipher::AES192.new(mode) -> OpenSSL::Cipher::AES192
+### def OpenSSL::Cipher::AES192.new(mode = "CBC") -> OpenSSL::Cipher::AES192
 
 鍵長 192 ビット AES 暗号オブジェクトを生成し、返します。
 
@@ -387,14 +387,14 @@ AES の鍵長を整数もしくは文字列(256 or "256") bit で、モードを
 
 指定可能なモードは [m:OpenSSL::Cipher.ciphers] で取得できます。
 
-- **param** `mode` -- モード文字列
+- **param** `mode` -- モード文字列。省略すると `"CBC"` です
 
 # class OpenSSL::Cipher::AES256 < OpenSSL::Cipher
 
 鍵長 256 ビットの AES 暗号を表すクラス
 
 ## Class Methods
-### def OpenSSL::Cipher::AES256.new(mode) -> OpenSSL::Cipher::AES256
+### def OpenSSL::Cipher::AES256.new(mode = "CBC") -> OpenSSL::Cipher::AES256
 
 鍵長 256 ビット AES 暗号オブジェクトを生成し、返します。
 
@@ -402,7 +402,7 @@ AES の鍵長を整数もしくは文字列(256 or "256") bit で、モードを
 
 指定可能なモードは [m:OpenSSL::Cipher.ciphers] で取得できます。
 
-- **param** `mode` -- モード文字列
+- **param** `mode` -- モード文字列。省略すると `"CBC"` です
 
 # class OpenSSL::Cipher::BF < OpenSSL::Cipher
 

@@ -225,11 +225,11 @@ char には String か Integer を渡します。
 
 - **param** `char` -- 読み戻す文字
 
-### def write(str) -> Integer
+### def write(*str) -> Integer
 
-str を出力します。
+`str` を順に出力します。
 
-書き込んだデータの長さを返します。
+書き込んだデータの長さの合計を返します。
 
 [m:IO#write] と同様です。
 

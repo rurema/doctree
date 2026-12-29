@@ -501,7 +501,7 @@ cb に nil を指定するとデフォルトのパラメータが利用されま
      [m:OpenSSL::SSL::SSLContext#session_id_context],
      [m:OpenSSL::SSL::SSLContext#session_cache_mode=]
 
-### def set_params(params) -> Hash
+### def set_params(params = {}) -> Hash
 
 パラメータをハッシュで設定します。
 
