@@ -781,7 +781,7 @@ serv.listen(5)
 sock = serv.accept
 ```
 
-### def accept_nonblock -> Array
+### def accept_nonblock(exception: true) -> Array | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:accept(2)] を呼び出します。
@@ -790,6 +790,8 @@ sock = serv.accept
 
 [man:accept(2)] がエラーになった場合、
 EAGAIN, EINTR を含め例外 [c:Errno::EXXX] が発生します。
+
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 ### def bind(my_sockaddr) -> 0
 
@@ -825,7 +827,7 @@ s.write "GET / HTTP/1.0\r\n\r\n"
 print s.read
 ```
 
-### def connect_nonblock(server_sockaddr) -> 0
+### def connect_nonblock(server_sockaddr, exception: true) -> 0 | :wait_writable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:connect(2)] を呼び出します。
@@ -856,6 +858,7 @@ results = socket.read
 ```
 
 - **param** `server_sockaddr` -- 接続先アドレス
+- **param** `exception` -- false を指定すると、[c:IO::WaitWritable] を extend した例外を発生させる代わりに `:wait_writable` を返します。また、既に接続している場合は [c:Errno::EISCONN] を発生させる代わりに 0 を返します。
 - **raise** `Errno::EXXX` -- [man:connect(2)] がエラーを報告した場合に発生します。詳しくは
        man を参照してください。
 
@@ -897,7 +900,7 @@ p sockaddr                                # => "\002\000\200r\177\000\000\001\00
 p Socket.unpack_sockaddr_in(sockaddr)     # => [32882, "127.0.0.1"]
 ```
 
-### def recvfrom_nonblock(maxlen, flags=0) -> [String, Addrinfo]
+### def recvfrom_nonblock(maxlen, flags=0, outbuf=nil, exception: true) -> [String, Addrinfo] | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:recvfrom(2)] を呼び出します。
@@ -911,6 +914,8 @@ Errno::EWOULDBLOCK、Errno::EAGAIN のような待ってからリトライする
 
 - **param** `maxlen` -- ソケットから受けとるデータの最大値
 - **param** `flags` -- フラグ
+- **param** `outbuf` -- 受け取ったデータを格納する文字列を指定します。
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 - **raise** `Errno::EXXX` -- [man:recvfrom(2)] がエラーを報告した場合に発生します。詳しくは
        man を参照してください
 

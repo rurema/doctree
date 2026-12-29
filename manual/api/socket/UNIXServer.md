@@ -30,7 +30,7 @@ p s.read
 
 ## Instance Methods
 
-### def accept -> UnixSocket
+### def accept -> UNIXSocket
 
 クライアントからの接続要求を [man:accept(2)]で待ち受け、接続した
 [c:UNIXSocket] のインスタンスを返します。
@@ -48,7 +48,7 @@ UNIXServer.open("/tmp/s") {|serv|
 }
 ```
 
-### def accept_nonblock -> UnixSocket
+### def accept_nonblock(exception: true) -> UNIXSocket | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:accept(2)] を呼び出します。
@@ -73,6 +73,8 @@ rescue IO::WaitReadable, Errno::EINTR
 end
 # sock is an accepted socket.
 ```
+
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **SEE** [m:UNIXServer#accept]
 

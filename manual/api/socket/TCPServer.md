@@ -98,7 +98,7 @@ TCPServer.open("", 0) {|serv|
 }
 ```
 
-### def accept_nonblock -> TCPSocket
+### def accept_nonblock(exception: true) -> TCPSocket | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:accept(2)] を呼び出します。
@@ -107,6 +107,8 @@ TCPServer.open("", 0) {|serv|
 
 [man:accept(2)] がエラーになった場合、
 EAGAIN, EINTR を含め例外 [c:Errno::EXXX] が発生します。
+
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **raise** `Errno::EXXX` -- [man:accept(2)] がエラーになった場合に発生します。
 
