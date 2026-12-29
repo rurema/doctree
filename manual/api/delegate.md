@@ -131,10 +131,12 @@ p a         # => [25]
 
 - **SEE** [m:Object#freeze]
 
-### def methods -> [Symbol]
+### def methods(all = true) -> [Symbol]
 
 そのオブジェクトに対して呼び出せるメソッド名の一覧を返します。
 このメソッドは public メソッドおよび protected メソッドの名前を返します。
+
+- **param** `all` -- 偽を指定すると、[m:Delegator#__getobj__] が返すオブジェクトと self の特異メソッド名だけを返します。
 
 - **SEE** [m:Object#methods]
 
