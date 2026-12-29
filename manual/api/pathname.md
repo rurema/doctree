@@ -87,8 +87,8 @@ p Pathname.getwd # => #<Pathname:/home/zzak/projects/ruby>
 
 - **SEE** [m:Dir.getwd]
 
-### def Pathname.glob(pattern, flags=0) -> [Pathname]
-### def Pathname.glob(pattern, flags=0) {|pathname| ...} -> nil
+### def Pathname.glob(pattern, flags=0, base: nil) -> [Pathname]
+### def Pathname.glob(pattern, flags=0, base: nil) {|pathname| ...} -> nil
 
 ワイルドカードの展開を行なった結果を、
 Pathname オブジェクトの配列として返します。
@@ -99,10 +99,12 @@ Pathname オブジェクトの配列として返します。
 
 - **param** `pattern` -- ワイルドカードパターンです
 - **param** `flags` --   ワイルドカードのマッチ時のふるまいを変化させるフラグを指定します
+- **param** `base` -- `pattern` を展開する基準のディレクトリを指定します。指定した場合、結果はそのディレクトリからの相対パスになります。`nil` の場合はカレントディレクトリが基準です。
 
 ```ruby
 require "pathname"
 p Pathname.glob("lib/i*.rb") # => [#<Pathname:lib/ipaddr.rb>, #<Pathname:lib/irb.rb>]
+p Pathname.glob("i*.rb", base: "lib") # => [#<Pathname:ipaddr.rb>, #<Pathname:irb.rb>]
 ```
 
 - **SEE** [m:Dir.glob]
