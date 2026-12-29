@@ -300,11 +300,12 @@ parser.listen(:characters, [/\Ah[1234]\z/]){|data|
 #%#   # >> "foo"
 
 ### def deafen(listener) -> ()
-#%# --- deafen { ... } -> ()
+### def deafen(&block) -> ()
 
-[m:REXML::Parsers::SAX2Parser#listen] で指定した listener を取り除きます。
+[m:REXML::Parsers::SAX2Parser#listen] で指定した `listener` やブロックを取り除きます。
 
 - **param** `listener` -- 取り除く listener
+- **param** `block` -- 取り除くブロック。[m:REXML::Parsers::SAX2Parser#listen] にブロックとして渡したものと同じ [c:Proc] オブジェクトを指定します。
 
 ### def parse -> ()
 

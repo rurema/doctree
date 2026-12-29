@@ -11,7 +11,7 @@ XPath を取り扱うためのクラスです。
 
 ## Class Methods
 
-### def REXML::XPath.first(element, path = nil, namespaces = {}, variables = {}) -> Node | nil
+### def REXML::XPath.first(element, path = nil, namespaces = nil, variables = {}) -> Node | nil
 
 element の path で指定した XPath 文字列にマッチする最初のノードを返します。
 
@@ -28,7 +28,7 @@ XPathインジェクション攻撃を避けるため、適切なエスケープ
 
 - **param** `element` -- 要素([c:REXML::Element])
 - **param** `path` -- XPath文字列
-- **param** `namespaces` -- 名前空間とURLの対応付け
+- **param** `namespaces` -- 名前空間とURLの対応付け。省略した場合や nil の場合は、各要素で有効な名前空間の宣言を使います。
 - **param** `variables` -- 変数名とその値の対応付け
 
 ```ruby
@@ -58,7 +58,7 @@ p b2 # => <b> ... </>
 p b2.text # => "b2"
 ```
 
-### def REXML::XPath.each(element, path = nil, namespaces = {}, variables = {}) {|e| ... } -> ()
+### def REXML::XPath.each(element, path = nil, namespaces = nil, variables = {}) {|e| ... } -> ()
 
 element の path で指定した XPath 文字列にマッチする各ノードに対してブロックを呼び出します。
 
@@ -73,7 +73,7 @@ XPathインジェクション攻撃を避けるため、適切なエスケープ
 
 - **param** `element` -- 要素([c:REXML::Element])
 - **param** `path` -- XPath文字列
-- **param** `namespaces` -- 名前空間とURLの対応付け
+- **param** `namespaces` -- 名前空間とURLの対応付け。省略した場合や nil の場合は、各要素で有効な名前空間の宣言を使います。
 - **param** `variables` -- 変数名とその値の対応付け
 
 ```ruby
@@ -95,7 +95,7 @@ REXML::XPath.each(doc, "/root/a/b"){|e| p e.text }
 # >> "b2"
 ```
 
-### def REXML::XPath.match(element, path = nil, namespaces = {}, variables = {}) -> [Node]
+### def REXML::XPath.match(element, path = nil, namespaces = nil, variables = {}) -> [Node]
 
 element の path で指定した XPath 文字列にマッチするノードの配列を返します。
 
@@ -110,7 +110,7 @@ XPathインジェクション攻撃を避けるため、適切なエスケープ
 
 - **param** `element` -- 要素([c:REXML::Element])
 - **param** `path` -- XPath文字列
-- **param** `namespaces` -- 名前空間とURLの対応付け
+- **param** `namespaces` -- 名前空間とURLの対応付け。省略した場合や nil の場合は、各要素で有効な名前空間の宣言を使います。
 - **param** `variables` -- 変数名とその値の対応付け
 
 ```ruby
