@@ -436,7 +436,7 @@ end
 - **SEE** [m:CSV.new]
 
 ### def CSV.foreach(path, mode = "r", options = Hash.new) -> Enumerator
-### def CSV.foreach(path, mode = "r", options = Hash.new){|row| ... } -> nil
+### def CSV.foreach(path, mode = "r", options = Hash.new){|row| ... } -> ()
 
 このメソッドは CSV ファイルを読むための主要なインターフェイスです。
 各行が与えられたブロックに渡されます。
@@ -564,15 +564,15 @@ print csv.read
 
 - **SEE** [m:CSV.new]
 
-### def CSV.open(filename, mode = "rb", options = Hash.new){|csv| ... } -> nil
-### def CSV.open(filename, mode = "rb", options = Hash.new) -> CSV
-### def CSV.open(filename, options = Hash.new){|csv| ... } -> nil
+### def CSV.open(filename, mode = "r", options = Hash.new){|csv| ... } -> object
+### def CSV.open(filename, mode = "r", options = Hash.new) -> CSV
+### def CSV.open(filename, options = Hash.new){|csv| ... } -> object
 ### def CSV.open(filename, options = Hash.new) -> CSV
 
 このメソッドは [c:IO] オブジェクトをオープンして [c:CSV] でラップします。
 これは CSV ファイルを書くための主要なインターフェイスとして使うことを意図しています。
 
-このメソッドは [m:IO.open] と同じように動きます。ブロックが与えられた場合はブロックに [c:CSV] オブジェクトを渡し、ブロック終了時にそれをクローズします。
+このメソッドは [m:IO.open] と同じように動きます。ブロックが与えられた場合はブロックに [c:CSV] オブジェクトを渡し、ブロック終了時にそれをクローズして、ブロックの戻り値を返します。
 ブロックが与えられなかった場合は [c:CSV] オブジェクトを返します。
 
 データが [m:Encoding.default_external] と異なる場合は、mode にエンコーディングを指定する文字列を埋め込まなければなりません。データをどのように解析するか決定するために CSV ライブラリはユーザが mode に指定したエンコーディングをチェックします。"rb:UTF-32BE:UTF-8" のように mode を指定すると UTF-32BE のデータを読み込んでUTF-8 に変換してから解析します。
@@ -620,7 +620,7 @@ CSV オブジェクトは多くのメソッドを [c:IO] や [c:File] に委譲�
 - **param** `filename` -- ファイル名を指定します。
 #%end
 
-- **param** `mode` -- [m:IO.open] に指定できるものと同じものを指定できます。
+- **param** `mode` -- [m:IO.open] に指定できるものと同じものを指定できます。省略した場合は "r" です。
 
 - **param** `options` -- [m:CSV.new] のオプションと同じオプションを指定できます。
 
