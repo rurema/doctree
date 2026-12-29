@@ -324,7 +324,11 @@ p table.headers.map(&:encoding) # => [#<Encoding:UTF-8>, #<Encoding:UTF-8>]
 
 - **raise** `CSV::MalformedCSVError` -- 不正な CSV をパースしようとしたときに発生します。
 #%since 3.3
+#%since 4.1
+- **raise** `CSV::InvalidEncodingError` -- 入力に不正なバイト列が含まれていたときや、[c:IO] から読み込んだデータを内部エンコーディングへ変換できないときに発生します。[c:CSV::MalformedCSVError] のサブクラスです。
+#%else
 - **raise** `CSV::InvalidEncodingError` -- 入力に不正なバイト列が含まれていたときに発生します。[c:CSV::MalformedCSVError] のサブクラスです。
+#%end
 #%end
 
 ```ruby title="例: ファイルの読み込み"
