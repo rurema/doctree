@@ -233,12 +233,14 @@ name という名前を持つ実体が存在しない場合には nil を返し�
 - **param** `name` -- 実体参照名(文字列)
 
 ```ruby
+require 'rexml/document'
 doctype = REXML::Document.new(<<EOS).doctype
 <!DOCTYPE foo [
   <!ENTITY bar "barbarbarbar">
 ]>
+<foo/>
 EOS
-p doctype.entity("bar") # => "barbarbar"
+p doctype.entity("bar") # => "barbarbarbar"
 p doctype.entity("foo") # => nil
 ```
 
