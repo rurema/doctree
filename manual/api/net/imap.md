@@ -482,6 +482,7 @@ p Net::IMAP.format_datetime(Time.new(2011, 6, 20, 13, 20, 1))
 #%end
 - **SEE** [m:Net::IMAP.new]
 
+#%since 3.1
 ### def idle_response_timeout -> Integer
 
 IDLE の応答を待つ秒数を返します。
@@ -492,6 +493,7 @@ IDLE の応答を待つ秒数を返します。
 #%end
 - **SEE** [m:Net::IMAP#idle]
 
+#%end
 #%since 3.2
 ### def max_response_size -> Integer | nil
 
