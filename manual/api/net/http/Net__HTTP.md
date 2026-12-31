@@ -1091,7 +1091,7 @@ POST/PUT の時は data も与えられます
 
 - **SEE** [c:Net::HTTP::Copy]
 
-### def delete(path, initheader = nil) -> Net::HTTPResponse
+### def delete(path, initheader = {'Depth' => 'Infinity'}) -> Net::HTTPResponse
 
 サーバの path に DELETE リクエストをヘッダを initheader として送ります。
 
@@ -1114,7 +1114,7 @@ POST/PUT の時は data も与えられます
 
 - **SEE** [c:Net::HTTP::Lock]
 
-### def mkcol(path, body, initheader = nil) -> Net::HTTPResponse
+### def mkcol(path, body = nil, initheader = nil) -> Net::HTTPResponse
 
 サーバの path に MKCOL リクエストをヘッダが initheader, ボディを body として送ります。
 
@@ -1126,14 +1126,13 @@ POST/PUT の時は data も与えられます
 
 - **SEE** [c:Net::HTTP::Mkcol]
 
-### def move(path, body, initheader = nil) -> Net::HTTPResponse
+### def move(path, initheader = nil) -> Net::HTTPResponse
 
-サーバの path に MOVE リクエストをヘッダが initheader, ボディを body として送ります。
+サーバの path に MOVE リクエストをヘッダを initheader として送ります。
 
 レスポンスを [c:Net::HTTPResponse] のオブジェクトで返します。
 
 - **param** `path` -- リクエストを送るパスを文字列で与えます。
-- **param** `body` -- リクエストのボディを文字列で与えます。
 - **param** `initheader` -- リクエストのヘッダを「文字列=>文字列」のハッシュで与えます。
 
 - **SEE** [c:Net::HTTP::Move]
@@ -1147,7 +1146,7 @@ POST/PUT の時は data も与えられます
 
 - **SEE** [c:Net::HTTP::Options]
 
-### def propfind(path, body, initheader = {'Depth' => '0'}) -> Net::HTTPResponse
+### def propfind(path, body = nil, initheader = {'Depth' => '0'}) -> Net::HTTPResponse
 
 サーバの path に PROPFIND リクエストをヘッダを initheader, ボディを body として送ります。
 
