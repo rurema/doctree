@@ -6,7 +6,11 @@ library: csv
 不正な CSV をパースしようとしたときに発生する例外です。
 
 #%since 3.3
+#%since 4.1
+入力に不正なバイト列が含まれていた場合や、[c:IO] から読み込んだデータを内部エンコーディングへ変換できない場合は、サブクラスの [c:CSV::InvalidEncodingError] が発生します。
+#%else
 入力に不正なバイト列が含まれていた場合は、サブクラスの [c:CSV::InvalidEncodingError] が発生します。
+#%end
 #%end
 
 ## Class Methods
