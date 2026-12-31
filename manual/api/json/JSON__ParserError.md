@@ -14,9 +14,10 @@ JSON のパースエラーを通知する例外です。
 パースエラーが発生した位置の行番号と桁番号を返します。
 
 #%since 4.1
-`JSON::ResumableParser` によって発生した例外の場合は、いずれも nil を返します。
+[c:JSON::ResumableParser] によって発生した例外の場合は、いずれも 0 を返します。
 
 #%end
+[c:JSON::NestingError] の場合は、いずれも nil を返します。
 
 ```ruby title="例"
 require "json"
