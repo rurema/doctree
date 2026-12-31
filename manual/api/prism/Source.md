@@ -326,12 +326,19 @@ p source.start_line
 #%since 4.1
 ### def Prism::Source.for(source, start_line, offsets, comments = [], comment_attachments = [], comment_ranges = [], checksum = nil) -> Prism::Source
 #%else
-### def Prism::Source.for(source, start_line, offsets) -> Prism::Source
+### def Prism::Source.for(source, start_line = 1, offsets = []) -> Prism::Source
 #%end
 
 指定したソースコード文字列から `Prism::Source` のインスタンスを作成します。
 
 `new` の代わりにこのメソッドを使うことが推奨されます。ソースコードにマルチバイト文字が含まれない場合は、より高速に動作する特化版のサブクラス `Prism::ASCIISource` のインスタンスを返します。
+
+#%since 4.1
+`start_line` と `offsets` は省略できません。
+#%else
+`start_line` を省略すると 1 に、`offsets` を省略すると空の配列になります。
+各行の開始バイトオフセットは自動では計算されないので、`offsets` を省略すると [m:Prism::Source#line] や [m:Prism::Source#column] は正しい結果を返しません。
+#%end
 
 - **param** `source` -- ソースコードの文字列を指定します。
 - **param** `start_line` -- ソースコードが開始する行番号を指定します。通常は 1 ですが、このソースコードがより大きなソースコードの一部である場合や、`eval` の場合はそれ以外の値になることがあります。
