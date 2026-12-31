@@ -433,7 +433,12 @@ p comments.first.class  # => Prism::InlineComment
 
 `callable` に対応する構文木のノードを返します。
 
-CRuby では [m:Prism::Node#node_id] を使って正確に対応するノードを特定します。それ以外の実装では、ソースコード上の行番号によるベストエフォートの照合にフォールバックします。対応するノードが見つからない場合は nil を返します。
+`callable` が定義されているファイルを解析し直し、その中から対応するノードを探します。
+CRuby では、実行中のインタプリタのパーサと構文木の構造の版が一致する場合(`Ruby::Prism::AST_VERSION` と `Prism::AST_VERSION` が等しい場合)は [m:Prism::Node#node_id] を使い、一致しない場合はソースコード上の範囲を使って対応するノードを特定します。
+それ以外の実装では、ソースコード上の範囲や行番号で照合します。
+ファイルが読めない場合、読み込んだ後にファイルが変更されている場合、対応するノードが見つからない場合は nil を返します。
+
+返すのはこのライブラリのノードです。[m:Method#syntax_tree] などが返す [c:Ruby::Prism] のノードとはクラスが異なります。
 
 - **param** `callable` -- 対応するノードを探したい [c:Method]・[c:UnboundMethod]・[c:Proc]・[c:Thread::Backtrace::Location] のいずれかを指定します。
 - **raise** `ArgumentError` -- `callable` が上記のいずれでもない場合に発生します。
