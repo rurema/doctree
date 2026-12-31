@@ -20,16 +20,31 @@ category: Network
 
 ## Class Methods
 
+#%since 4.1
+### def TCPSocket.open(host, serv, local_host=nil, local_service=nil, **kwargs) -> TCPSocket
+### def TCPSocket.new(host, serv, local_host=nil, local_service=nil, **kwargs) -> TCPSocket
+#%else
 ### def TCPSocket.open(host, serv, local_host=nil, local_service=nil) -> TCPSocket
 ### def TCPSocket.new(host, serv, local_host=nil, local_service=nil) -> TCPSocket
+#%end
 
 [m:TCPSocket.new] のパラメータ host と local_host
 の名前解決に [lib:resolv] ライブラリを使います。
+
+#%since 4.1
+キーワード引数は、そのまま元の [m:TCPSocket.new] に渡します。
+ただし、`host` と `local_host` の名前解決は元のメソッドを呼び出す前に行うため、`resolv_timeout` や `open_timeout` で指定したタイムアウトはこの名前解決には適用されません。
+#%else
+このライブラリを require すると、[m:TCPSocket.new] にキーワード引数を指定できなくなります。指定すると [c:TypeError] などの例外が発生します。
+#%end
 
 - **param** `host` --           ホスト名、またはインターネットアドレスを示す文字列を指定します。
 - **param** `serv` --           /etc/services (または NIS) に登録されているサービス名かポート番号を指定します。
 - **param** `local_host` --     ホスト名、またはインターネットアドレスを示す文字列を指定します。
 - **param** `local_service` --  /etc/services (または NIS) に登録されているサービス名かポート番号を指定します。
+#%since 4.1
+- **param** `kwargs` --         `connect_timeout:` など、[m:TCPSocket.new] のキーワード引数を指定します。
+#%end
 - **raise** `SocketError` -- 名前解決に失敗した場合に発生します。
 
 # redefine UDPSocket
