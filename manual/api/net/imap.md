@@ -1377,7 +1377,7 @@ GETACL コマンドは [RFC:2086] で定義されています。
 - **SEE** [c:Net::IMAP::MailboxACLItem]
 
 ### def add_response_handler(handler) -> ()
-### def add_response_handler(handler){|resp| ...} -> ()
+### def add_response_handler {|resp| ...} -> ()
 
 レスポンスハンドラを追加します。
 
@@ -1398,6 +1398,7 @@ end
 ```
 
 - **param** `handler` -- 追加するハンドラ([c:Proc] や [c:Method] オブジェクト)
+- **raise** `ArgumentError` -- `handler` とブロックの両方を指定した場合に発生します。
 - **SEE** [m:Net::IMAP#remove_response_handler]
 
 ### def remove_response_handler(handler) -> ()
@@ -1416,8 +1417,8 @@ end
 #%since 3.3
 ### def starttls(**options) -> Net::IMAP::TaggedResponse
 #%else
-### def starttls(options) -> Net::IMAP::TaggedResponse
-### def starttls(certs, verify) -> Net::IMAP::TaggedResponse
+### def starttls(options = {}) -> Net::IMAP::TaggedResponse
+### def starttls(certs, verify = true) -> Net::IMAP::TaggedResponse
 #%end
 
 STARTTLS コマンドを送って TLS のセッションを開始します。
