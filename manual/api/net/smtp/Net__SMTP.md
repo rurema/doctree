@@ -427,7 +427,7 @@ ready は obsolete です。
 
 - **SEE** [m:Net::SMTP#send_message]
 
-### def authenticate(user, secret, authtype) -> ()
+### def authenticate(user, secret, authtype = DEFAULT_AUTH_TYPE) -> ()
 
 認証を行います。
 
@@ -437,7 +437,7 @@ ready は obsolete です。
 
 - **param** `user` -- 認証で使うアカウント名
 - **param** `secret` -- 認証で使うパスワード
-- **param** `authtype` -- 認証の種類(:plain, :login, :cram_md5 のいずれか)
+- **param** `authtype` -- 認証の種類(:plain, :login, :cram_md5 のいずれか)。省略すると `:plain` です
 
 #%until 3.3
 - **SEE** [m:Net::SMTP.start], [m:Net::SMTP#start], [m:Net::SMTP#auth_plain], [m:Net::SMTP#auth_login], [m:Net::SMTP#auth_cram_md5]
