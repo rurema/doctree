@@ -87,7 +87,7 @@ host, port に関しては [ref:lib:socket#host_format]、
 - **param** `port` -- 送り先のポート番号
 - **param** `sockaddr_to` -- 送り先のアドレス情報
 
-### def recvfrom_nonblock(maxlen, flags=0) -> [String, Array]
+### def recvfrom_nonblock(maxlen, flags=0, outbuf=nil, exception: true) -> [String, Array] | :wait_readable
 
 ソケットをノンブロッキングモードに設定した後、
 [man:recvfrom(2)] でソケットからデータを受け取ります。
@@ -125,4 +125,6 @@ end
 
 - **param** `maxlen` -- 受け取るデータの最大バイト数
 - **param** `flags` -- フラグ
+- **param** `outbuf` -- 受け取ったデータを格納する文字列を指定します。
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 - **SEE** [m:IPSocket#recvfrom]

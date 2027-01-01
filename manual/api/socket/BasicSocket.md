@@ -194,9 +194,9 @@ p s2.recv(10)                     #=> ""
 ```
 
 #%since 3.3
-### def recv_nonblock(maxlen, flags = 0) -> String | nil
+### def recv_nonblock(maxlen, flags = 0, outbuf = nil, exception: true) -> String | :wait_readable | nil
 #%else
-### def recv_nonblock(maxlen, flags = 0) -> String
+### def recv_nonblock(maxlen, flags = 0, outbuf = nil, exception: true) -> String | :wait_readable
 #%end
 
 ソケットをノンブロッキングモードに設定した後、
@@ -213,6 +213,10 @@ EAGAIN, EINTR を含め例外 [c:Errno::EXXX] が発生します。
 - **param** `maxlen` -- 受け取る文字列の最大の長さを指定します。
 
 - **param** `flags` -- [man:recv(2)] を参照してください。
+
+- **param** `outbuf` -- 受け取ったデータを格納する文字列を指定します。
+
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **raise** `IOError` --
 
@@ -387,9 +391,9 @@ TCPServer.open("127.0.0.1", 1512) {|serv|
 - **SEE** [m:BasicSocket#getsockname]
 
 #%since 3.3
-### def recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | nil
+### def recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | nil
 #%else
-### def recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -> [String, Addrinfo, Integer, *Socket::AncillaryData]
+### def recvmsg(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false) -> [String, Addrinfo, Integer, *Socket::AncillaryData]
 #%end
 
 [man:recvmsg(2)] を用いてメッセージを受け取ります。
@@ -407,8 +411,7 @@ maxmesglen, maxcontrollen で受け取るメッセージおよび補助データ
 
 flags では Socket::MSG_* という名前の定数の biwsise OR を取ったものを渡します。
 
-opts にはその他のオプションを渡します。今のところ :scm_right => bool
-というオプションのみ利用できます。このオプションに真を渡すと、 SCM_RIGHTS 制御メッセージを受け取ったときに、メッセージに含まれる
+`scm_rights` に真を渡すと、 SCM_RIGHTS 制御メッセージを受け取ったときに、メッセージに含まれる
 IO オブジェクトを生成します。詳しくは [m:Socket::AncillaryData#unix_rights]
 を参照してください。
 
@@ -439,14 +442,14 @@ controls.each {|ancdata|
 - **param** `maxmesglen` -- 受け取るメッセージの最大長
 - **param** `flags` -- フラグ
 - **param** `maxcontrollen` -- 受け取る補助データの最大長
-- **param** `opts` -- ハッシュオプション
+- **param** `scm_rights` -- 真を指定すると、SCM_RIGHTS 制御メッセージに含まれる IO オブジェクトを生成します。
 
 - **SEE** [bug:19012]
 
 #%since 3.3
-### def recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | nil
+### def recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false, exception: true) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | :wait_readable | nil
 #%else
-### def recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, opts={}) -> [String, Addrinfo, Integer, *Socket::AncillaryData]
+### def recvmsg_nonblock(maxmesglen=nil, flags=0, maxcontrollen=nil, scm_rights: false, exception: true) -> [String, Addrinfo, Integer, *Socket::AncillaryData] | :wait_readable
 #%end
 
 [man:recvmsg(2)] を用いてノンブロッキング方式でメッセージを受け取ります。
@@ -460,7 +463,8 @@ controls.each {|ancdata|
 - **param** `maxmesglen` -- 受け取るメッセージの最大長
 - **param** `flags` -- フラグ
 - **param** `maxcontrollen` -- 受け取る補助データの最大長
-- **param** `opts` -- ハッシュオプション
+- **param** `scm_rights` -- [m:BasicSocket#recvmsg] の `scm_rights` と同じです。
+- **param** `exception` -- false を指定すると、[c:IO::WaitReadable] を extend した例外を発生させる代わりに `:wait_readable` を返します。
 
 - **SEE** [bug:19012]
 
@@ -521,7 +525,7 @@ sock.sendmsg("\0", 0, nil, ancdata)
 - **param** `controls` -- 補助データの配列
 - **SEE** [m:BasicSocket#sendmsg_nonblock]
 
-### def sendmsg_nonblock(mesg, flags=0, dest_sockaddr=nil, *controls) -> Integer
+### def sendmsg_nonblock(mesg, flags=0, dest_sockaddr=nil, *controls, exception: true) -> Integer | :wait_writable
 
 [man:sendmsg(2)] を用いてノンブロッキング方式でメッセージを送ります。
 
@@ -532,4 +536,5 @@ sock.sendmsg("\0", 0, nil, ancdata)
 - **param** `flags` -- フラグ(Socket::MSG_* という定数の bitwise OR を取ったもの)
 - **param** `dest_sockaddr` -- 通信先のアドレス
 - **param** `controls` -- 補助データの配列
+- **param** `exception` -- false を指定すると、[c:IO::WaitWritable] を extend した例外を発生させる代わりに `:wait_writable` を返します。
 - **SEE** [m:BasicSocket#sendmsg]
