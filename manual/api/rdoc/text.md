@@ -40,11 +40,13 @@ include したクラスに self#formatter メソッドが必要です。
 - **SEE** [m:RDoc::Text#strip_hashes], [m:RDoc::Text#expand_tabs],
      [m:RDoc::Text#flush_left], [m:RDoc::Text#strip_newlines]
 
-### def parse(text) -> RDoc::Markup::Document | Array
+### def parse(text, format = 'rdoc') -> RDoc::Markup::Document | Array
 
 引数から [m:RDoc::Text#normalize_comment] でスペースや改行文字などを削除した後に解析を行います。
 
 - **param** `text` -- 文字列を指定します。
+
+- **param** `format` -- `text` の記法を `'rdoc'`、`'markdown'`、`'rd'`、`'tomdoc'` のいずれかで指定します。`text` が `RDoc::Markup::Document` オブジェクトの場合は使いません。
 
 - **SEE** [m:RDoc::Text#normalize_comment]
 
