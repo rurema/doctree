@@ -126,7 +126,7 @@ sio = OpenURI.open_uri('http://www.example.com',
 
 - **param** `mode` -- モードを文字列で与えます。[m:Kernel?.open] と同じです。
 
-- **param** `perm` -- 無視されます。
+- **param** `perm` -- 整数を指定しても無視されます。`mode` や `perm` に `nil` を指定すると [c:ArgumentError] が発生するので、指定しない場合は引数ごと省略します。
 
 - **param** `options` -- ハッシュを与えます。
 

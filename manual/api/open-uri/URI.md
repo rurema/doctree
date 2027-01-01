@@ -38,7 +38,7 @@ URI.open('http://example.com/', 'r:cp932') do |f|
 end
 ```
 
-- **param** `perm` -- [man:open(2)] の第 3 引数のように、ファイルを生成する場合のファイルのパーミッションを整数で指定します。[m:Kernel?.open] と同じです
+- **param** `perm` -- [man:open(2)] の第 3 引数のように、ファイルを生成する場合のファイルのパーミッションを整数で指定します。[m:Kernel?.open] と同じです。URI のリソースを取得する場合は無視されます。このとき `mode` や `perm` に `nil` を指定すると [c:ArgumentError] が発生するので、指定しない場合は引数ごと省略します
 
 - **param** `options` -- ハッシュを与えます。詳しくは [m:OpenURI.open_uri] を参照してください。
 
