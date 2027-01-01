@@ -1243,12 +1243,30 @@ p options # => {:a=>true, :b=>true}
 #%end
 ```
 
-### def environment(env)    -> [String]
+#%since 3.4
+### def environment(env = File.basename($0, '.*'), into: nil, exact: self.require_exact)    -> [String] | nil
+#%else
+### def environment(env = File.basename($0, '.*'))    -> [String] | nil
+#%end
 
 環境変数 env に対して
 [m:Shellwords?.shellwords] を呼んで配列にしてから parse を行ないます。
 
-- **param** `env` -- 環境変数名を文字列で与えます。
+`env` という名前の環境変数がない場合は、`env` を大文字にした名前の環境変数を使います。
+どちらもない場合は、何もせずに nil を返します。
+
+#%since 3.4
+`into` と `exact` 以外のキーワード引数を渡しても無視されます([c:ArgumentError] は発生しません)。
+
+#%end
+
+- **param** `env` -- 環境変数名を文字列で与えます。省略した場合は、`$0` のファイル名から拡張子を除いた名前です。
+
+#%since 3.4
+- **param** `into` -- オプションを格納するハッシュを指定します。[m:OptionParser#parse] の `into` と同じです。
+
+- **param** `exact` -- 真を指定すると、ロングオプションを省略した形([m:OptionParser#require_exact] を参照)を受け付けなくなります。省略時は [m:OptionParser#require_exact] の値です。
+#%end
 
 - **raise** `OptionParser::ParseError` -- パースに失敗した場合、発生します。
                                 実際は OptionParser::ParseError のサブクラスになります。

@@ -150,13 +150,13 @@ p h                                # => {verbose: true, name: "foo"}
 #%end
 
 #%since 3.4
-### def getopts(short_opt, *long_opt, symbolize_names: false, exact: options.require_exact)    -> Hash
+### def getopts(short_opt = nil, *long_opt, symbolize_names: false, exact: options.require_exact)    -> Hash
 #%end
 #%version 3.3...3.4
-### def getopts(short_opt, *long_opt, symbolize_names: false)    -> Hash
+### def getopts(short_opt = nil, *long_opt, symbolize_names: false)    -> Hash
 #%end
 #%until 3.3
-### def getopts(short_opt, *long_opt)    -> Hash
+### def getopts(short_opt = nil, *long_opt)    -> Hash
 #%end
 
 指定された short_opt や long_opt に応じて自身をパースし、結果を Hash として返します。
@@ -171,6 +171,8 @@ p h                                # => {verbose: true, name: "foo"}
 - **param** `short_opt` -- ショートネームのオプション(-f や -fx)を文字列で指定します。オプションが -f と -x の
                  2つの場合は "fx" の様に指定します。ここでオプションがないときは空文字列を指定します。
                  オプションが引数をとる場合は直後に ":" を付けます。
+                 省略した場合や nil の場合は、ショートネームのオプションを定義しません。
+                 引数をすべて省略すると、[m:OptionParser#on] で登録済みのオプションを解析し、指定されたものだけを格納した [c:Hash] を返します。
 
 - **param** `long_opt` -- ロングネームのオプション(--version や --bufsize=512)を文字列で指定をします。
                 オプションが引数をとる場合は後ろに ":" を付けます。
