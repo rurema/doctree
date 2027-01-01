@@ -406,11 +406,14 @@ rescue Psych::SyntaxError => ex
 end
 ```
 
-### def Psych.parse_file(filename) -> Psych::Nodes::Document
+### def Psych.parse_file(filename, fallback: false) -> Psych::Nodes::Document
 
 `filename` で指定したファイルをパースして YAML の AST を返します。
 
+ファイルが空の場合は `fallback` で指定した値を返します。
+
 - **param** `filename` -- パースするファイルの名前
+- **param** `fallback` -- ファイルが空の場合の戻り値を指定します。デフォルトは false です。
 - **raise** `Psych::SyntaxError` -- YAMLドキュメントに文法エラーが発見されたときに発生します
 
 ### def Psych.parser -> Psych::Parser
@@ -564,7 +567,7 @@ p Psych.load_stream("", fallback: [:none]) # => [:none]
 - **param** `kwargs` -- [m:Psych::Nodes::Node#to_ruby] に渡すキーワード引数(`symbolize_names` や `freeze` など)を指定します。
 - **raise** `Psych::SyntaxError` -- YAMLドキュメントに文法エラーが発見されたときに発生します
 
-### def Psych.load_file(filename) -> object
+### def Psych.load_file(filename, **kwargs) -> object
 
 `filename` で指定したファイルを YAML ドキュメントとして
 Ruby のオブジェクトに変換します。
@@ -572,8 +575,13 @@ Ruby のオブジェクトに変換します。
 #%since 3.1
 [m:Psych.load] と同様に、デフォルトでは限られたクラスのオブジェクトにしか変換しません。`permitted_classes` などのオプションは [m:Psych.load] と同じものが指定できます。
 
+ファイルが空の場合は `fallback` オプションで指定した値(デフォルトは nil)を返します。
+#%else
+ファイルが空の場合は `fallback` オプションで指定した値(デフォルトは false)を返します。
 #%end
+
 - **param** `filename` -- ファイル名
+- **param** `kwargs` -- [m:Psych.load] に渡すキーワード引数(`symbolize_names` や `fallback` など)を指定します。
 - **raise** `Psych::SyntaxError` -- YAMLドキュメントに文法エラーが発見されたときに発生します
 #%since 4.1
 - **raise** `Psych::DisallowedInstanceVariables` -- ファイルの内容が `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します
@@ -600,13 +608,14 @@ Ruby のオブジェクトに変換します。
 #%# --- domain_types
 #%# --- domain_types=(val)
 
-### def Psych.safe_load_file(filename) -> object
+### def Psych.safe_load_file(filename, **kwargs) -> object
 
 `filename` で指定したファイルの内容を安全に YAML ドキュメントとして読み込み、Ruby のオブジェクトに変換します。
 
 オプションは [m:Psych.safe_load] と同じものが指定できます。ファイルが空の場合は `fallback` オプションで指定した値(デフォルトは nil)を返します。
 
 - **param** `filename` -- 読み込むファイルの名前
+- **param** `kwargs` -- [m:Psych.safe_load] に渡すキーワード引数(`permitted_classes` や `fallback` など)を指定します。
 - **raise** `Psych::SyntaxError` -- YAML ドキュメントに文法エラーが発見されたときに発生します
 #%since 4.1
 - **raise** `Psych::DisallowedInstanceVariables` -- ファイルの内容が `permitted_classes` に含まれない [c:String] や [c:Hash] のオブジェクトにインスタンス変数を設定する内容のときに発生します
@@ -743,7 +752,7 @@ p Psych.unsafe_load("---\n - a\n - b")   # => ['a', 'b']
 #%end
 
 #%since 3.1
-### def Psych.unsafe_load_file(filename) -> object
+### def Psych.unsafe_load_file(filename, **kwargs) -> object
 
 `filename` で指定したファイルの内容を [m:Psych.unsafe_load] を使って Ruby のオブジェクトに変換します。
 
@@ -752,6 +761,7 @@ p Psych.unsafe_load("---\n - a\n - b")   # => ['a', 'b']
 ファイルが空の場合は `fallback` で指定した値(デフォルトは false)を返します。
 
 - **param** `filename` -- 読み込むファイルの名前
+- **param** `kwargs` -- [m:Psych.unsafe_load] に渡すキーワード引数(`symbolize_names` や `fallback` など)を指定します。
 - **raise** `Psych::SyntaxError` -- YAML ドキュメントに文法エラーが発見されたときに発生します
 - **SEE** [m:Psych.unsafe_load], [m:Psych.safe_load_file], [m:Psych.load_file]
 
