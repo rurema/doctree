@@ -125,6 +125,8 @@ host が指定された場合、生成されたインスタンスに対して
 
 ### def Net::FTP.open(host, user = nil, passwd = nil, acct = nil) -> Net::FTP
 ### def Net::FTP.open(host, user = nil, passwd = nil, acct = nil){|ftp| ... } -> object
+### def Net::FTP.open(host, options = {}) -> Net::FTP
+### def Net::FTP.open(host, options = {}){|ftp| ... } -> object
 
 新しい Net::FTP インスタンスを生成します。
 
@@ -142,6 +144,7 @@ user が指定された場合は [m:Net::FTP#login]
 - **param** `user` -- ログインに使うユーザ名を指定します。
 - **param** `passwd` -- ログインに使うパスワードを指定します。
 - **param** `acct` -- ログイン後に送る ACCT コマンドのパラメータを指定します。
+- **param** `options` -- [m:Net::FTP.new] に渡すオプションを [c:Hash] で指定します。
 
 - **raise** `Net::FTPTempError` -- 応答コードが 4yz のときに発生します。
 - **raise** `Net::FTPPermError` -- 応答コードが 5yz のときに発生します。
@@ -531,9 +534,13 @@ local を真とすると、得られた更新時刻を地方時とみなしま�
 
 - **raise** `Net::FTPReplyError` -- 応答コードが正しくない場合に発生します。
 
-### def status -> String
+### def status(pathname = nil) -> String
 
 現在の状態を返します。
+
+`pathname` を指定すると、STAT コマンドに `pathname` を付けて送り、サーバの応答を返します。
+
+- **param** `pathname` -- 状態を調べるファイルやディレクトリのパスを文字列で指定します。
 
 - **raise** `Net::FTPTempError` -- 応答コードが 4yz のときに発生します。
 - **raise** `Net::FTPPermError` -- 応答コードが 5yz のときに発生します。
