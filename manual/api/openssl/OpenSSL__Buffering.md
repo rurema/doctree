@@ -262,7 +262,7 @@ str を出力します。
 #%end
 - **raise** `EOFError` -- 読み込みが終端に到達した場合に発生します。
 
-### def read_nonblock(maxlen, buf) -> String
+### def read_nonblock(maxlen, buf = nil, exception: true) -> String | :wait_readable | :wait_writable | nil
 
 通信路から maxlen  バイトを上限としてデータを読み込み、文字列として返します。
 
@@ -281,11 +281,12 @@ str を出力します。
 
 - **param** `maxlen` -- 読み込む長さの上限(整数)
 - **param** `buf` -- 読み込みバッファ
+- **param** `exception` -- false を指定すると、読み込み可能状態・書き込み可能状態を待つ必要がある場合に、例外を発生させる代わりにそれぞれ `:wait_readable`・`:wait_writable` を返します。また、読み込みが終端に到達している場合は [c:EOFError] を発生させる代わりに nil を返します。
 - **raise** `EOFError` -- 読み込みが既に終端に到達している場合に発生します
 - **raise** `OpenSSL::SSL::SSLError` -- ソケットが読み込み/書き込み可能状態になるのを待つ必要がある場合に発生します。
        読み込み可能状態を待つ必要がある場合には [c:IO::WaitReadable] を、書き込み可能状態を待つ必要がある場合には [c:IO::WaitWritable] を、それぞれ extend した例外オブジェクトが生成されます。
 
-### def write_nonblock(s) -> Integer
+### def write_nonblock(s, exception: true) -> Integer | :wait_readable | :wait_writable
 
 文字列 s をノンブロッキングモードで書き込みます。
 
@@ -306,6 +307,7 @@ str を出力します。
 通信データをある程度の大きさのブロック単位で暗号化/復号化するためです。
 
 - **param** `s` -- 出力する文字列
+- **param** `exception` -- false を指定すると、読み込み可能状態・書き込み可能状態を待つ必要がある場合に、例外を発生させる代わりにそれぞれ `:wait_readable`・`:wait_writable` を返します。
 - **raise** `OpenSSL::SSL::SSLError` -- ソケットが読み込み/書き込み可能状態になるのを待つ必要がある場合に発生します。
        読み込み可能状態を待つ必要がある場合には [c:IO::WaitReadable] を、書き込み可能状態を待つ必要がある場合には [c:IO::WaitWritable] を、それぞれ extend した例外オブジェクトが生成されます。
 
