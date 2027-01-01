@@ -126,23 +126,37 @@ Ruby プログラムの字句解析器です。
 
 ## Instance Methods
 
-### def tokenize -> [String]
+### def tokenize(raise_errors: false) -> [String]
 
 自身の持つ Ruby プログラムをトークンに分割し、そのリストを返します。
 
 ライブラリ内部で使用します。 [m:Ripper.tokenize] を使用してください。
 
-### def lex -> [[Integer, Integer], Symbol, String, Ripper::Lexer::State]
+- **param** `raise_errors` -- true を指定すると、解析する Ruby プログラムにエラーがある場合に例外([c:SyntaxError])を発生させます。省略すると false になります。
+
+- **raise** `SyntaxError` -- `raise_errors` が true で、解析する Ruby プログラムに文法エラーがある場合に発生します。
+
+### def lex(raise_errors: false) -> [[Integer, Integer], Symbol, String, Ripper::Lexer::State]
 
 自身の持つ Ruby プログラムをトークンに分割し、そのリストを返します。
 
 ライブラリ内部で使用します。 [m:Ripper.lex] を使用してください。
 
-### def parse -> [[Integer, Integer], Symbol, String, Ripper::Lexer::State]
+- **param** `raise_errors` -- true を指定すると、解析する Ruby プログラムにエラーがある場合に例外([c:SyntaxError])を発生させます。省略すると false になります。
+
+- **raise** `SyntaxError` -- `raise_errors` が true で、解析する Ruby プログラムに文法エラーがある場合に発生します。
+
+### def parse(raise_errors: false) -> [Ripper::Lexer::Elem]
 
 自身の持つ Ruby プログラムをトークンに分割し、そのリストを返します。ただし [m:Ripper::Lexer#lex] と違い、結果をソートしません。
 
+配列の要素は [m:Ripper::Lexer#scan] の要素と同じく、位置・イベント名・トークン文字列・状態を保持するオブジェクトです。
+
 ライブラリ内部で使用します。
+
+- **param** `raise_errors` -- true を指定すると、解析する Ruby プログラムにエラーがある場合に例外([c:SyntaxError])を発生させます。省略すると false になります。
+
+- **raise** `SyntaxError` -- `raise_errors` が true で、解析する Ruby プログラムに文法エラーがある場合に発生します。
 
 ### def errors -> [Ripper::Lexer::Elem] | nil
 {: since="2.7.0"}
@@ -153,12 +167,16 @@ Ruby プログラムの字句解析器です。
 
 - **SEE** [m:Ripper::Lexer#scan]
 
-### def scan -> [Ripper::Lexer::Elem]
+### def scan(raise_errors: false) -> [Ripper::Lexer::Elem]
 {: since="2.7.0"}
 
 自身の持つ Ruby プログラムを解析し、トークンの一覧を返します。[m:Ripper::Lexer#lex] や [m:Ripper::Lexer#tokenize] と異なり、[m:Ripper::Lexer#errors] で得られる構文エラーの要素も結果に含め、出現位置順に並べて返します。
 
 配列の要素は位置・イベント名・トークン文字列・状態を保持するオブジェクトで、構文エラーの要素はさらにエラーメッセージを保持します。
+
+- **param** `raise_errors` -- true を指定すると、解析する Ruby プログラムにエラーがある場合に例外([c:SyntaxError])を発生させます。省略すると false になります。
+
+- **raise** `SyntaxError` -- `raise_errors` が true で、解析する Ruby プログラムに文法エラーがある場合に発生します。
 
 - **SEE** [m:Ripper::Lexer#errors], [m:Ripper::Lexer#lex]
 
