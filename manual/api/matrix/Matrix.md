@@ -229,9 +229,9 @@ m = Matrix.build(3) { rand }
 - **param** `row_count` -- 行列の行数
 - **param** `column_count` -- 行列の列数
 
-### def Matrix.hstack(*matrices) -> Matrix
+### def Matrix.hstack(x, *matrices) -> Matrix
 
-行列 matrices を横に並べた行列を生成します。
+行列 `x` と `matrices` を横に並べた行列を生成します。
 
 ```ruby title="例"
 require 'matrix'
@@ -240,13 +240,14 @@ y = Matrix[[5, 6], [7, 8]]
 p Matrix.hstack(x, y) # => Matrix[[1, 2, 5, 6], [3, 4, 7, 8]]
 ```
 
-- **param** `matrices` -- 並べる行列。すべての行列の行数が一致していなければならない
+- **param** `x` -- 並べる行列
+- **param** `matrices` -- `x` に続けて並べる行列。すべての行列の行数が一致していなければならない
 - **raise** `ExceptionForMatrix::ErrDimensionMismatch` -- 行数の異なる行列がある場合に発生します
 - **SEE** [m:Matrix.vstack], [m:Matrix#hstack]
 
-### def Matrix.vstack(*matrices) -> Matrix
+### def Matrix.vstack(x, *matrices) -> Matrix
 
-行列 matrices を縦に並べた行列を生成します。
+行列 `x` と `matrices` を縦に並べた行列を生成します。
 
 ```ruby title="例"
 require 'matrix'
@@ -255,7 +256,8 @@ y = Matrix[[5, 6], [7, 8]]
 p Matrix.vstack(x, y) # => Matrix[[1, 2], [3, 4], [5, 6], [7, 8]]
 ```
 
-- **param** `matrices` -- 並べる行列。すべての行列の列数が一致していなければならない
+- **param** `x` -- 並べる行列
+- **param** `matrices` -- `x` に続けて並べる行列。すべての行列の列数が一致していなければならない
 - **raise** `ExceptionForMatrix::ErrDimensionMismatch` -- 列数の異なる行列がある場合に発生します
 - **SEE** [m:Matrix.hstack], [m:Matrix#vstack]
 
@@ -732,7 +734,7 @@ p x.hstack(y) # => Matrix[[1, 2, 5, 6], [3, 4, 7, 8]]
 
 - **SEE** [m:Matrix.hstack], [m:Matrix#vstack]
 
-### def vstack -> Matrix
+### def vstack(*matrices) -> Matrix
 
 行列 self と matrices を縦に並べた行列を生成します。
 
@@ -744,6 +746,9 @@ x = Matrix[[1, 2], [3, 4]]
 y = Matrix[[5, 6], [7, 8]]
 p x.vstack(y) # => Matrix[[1, 2], [3, 4], [5, 6], [7, 8]]
 ```
+
+- **param** `matrices` -- 並べる行列。すべての行列の列数がselfの列数と一致していなければならない
+- **raise** `ExceptionForMatrix::ErrDimensionMismatch` -- 列数の異なる行列がある場合に発生します
 
 - **SEE** [m:Matrix.vstack], [m:Matrix#hstack]
 
