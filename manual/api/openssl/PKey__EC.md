@@ -451,10 +451,11 @@ Point オブジェクトを生成します。
 - **raise** `OpenSSL::PKey::EC::Point::Error` -- エラーが生じた場合に発生します
 - **SEE** [m:OpenSSL::PKey::EC::Point#infinity?]
 
-### def to_bn -> OpenSSL::BN
+### def to_bn(conversion_form = group.point_conversion_form) -> OpenSSL::BN
 
 点を整数に変換します。
 
+- **param** `conversion_form` -- 点の変換方式を `:compressed`、`:uncompressed`、`:hybrid` のいずれかのシンボルで指定します。省略すると群の [m:OpenSSL::PKey::EC::Group#point_conversion_form] の値を使います
 - **raise** `OpenSSL::PKey::EC::Point::Error` -- 変換に失敗した場合に発生します
 
 ### def to_octet_string(conversion_form) -> String
