@@ -20,9 +20,9 @@ Net::HTTP は、リクエストに Accept-Encoding ヘッダも Range ヘッダ�
 ## Class Methods
 
 #%since 3.4
-### def Net::HTTP.new(address, port = 80, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, no_proxy=nil, proxy_use_ssl=nil) -> Net::HTTP
+### def Net::HTTP.new(address, port = nil, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, no_proxy=nil, proxy_use_ssl=nil) -> Net::HTTP
 #%else
-### def Net::HTTP.new(address, port = 80, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, no_proxy=nil) -> Net::HTTP
+### def Net::HTTP.new(address, port = nil, proxy_addr = :ENV, proxy_port = nil, proxy_user=nil, proxy_pass=nil, no_proxy=nil) -> Net::HTTP
 #%end
 
 新しい [c:Net::HTTP] オブジェクトを生成します。
@@ -38,7 +38,7 @@ no_proxy の文字列に address のホスト名やIPアドレスが含まれて
 このメソッドは TCP コネクションを張りません。
 
 - **param** `address` -- 接続するホスト名を文字列で指定します。
-- **param** `port` -- 接続するポート番号を指定します。
+- **param** `port` -- 接続するポート番号を指定します。省略した場合や `nil` を指定した場合は 80 です。
 - **param** `proxy_addr` -- プロクシのホスト名もしくはアドレスを文字列で指定します。:ENV を指定すると環境変数 http_proxy を利用してプロクシの設定をします。`nil` を指定すると直接接続します。
 - **param** `proxy_port` -- プロクシのポートを指定します。
 - **param** `proxy_user` -- プロクシの認証のユーザ名を指定します。省略した場合には認証はなされません。
@@ -88,7 +88,7 @@ Net::HTTP.start('www.example.org', use_ssl: true, read_timeout: 10) {|http|
 - **SEE** [m:Net::HTTP.new], [m:Net::HTTP#start]
 
 ### def Net::HTTP.get(uri) -> String
-### def Net::HTTP.get(host, path, port = 80) -> String
+### def Net::HTTP.get(host, path, port = nil) -> String
 
 指定した対象に GET リクエストを送り、そのボディを文字列として返します。
 
@@ -98,11 +98,11 @@ Net::HTTP.start('www.example.org', use_ssl: true, read_timeout: 10) {|http|
 - **param** `uri` -- データの取得対象を [c:URI] で指定します。
 - **param** `host` -- 接続先のホストを文字列で指定します。
 - **param** `path` -- データの存在するパスを文字列で指定します。
-- **param** `port` -- 接続するポートを整数で指定します。
+- **param** `port` -- 接続するポートを整数で指定します。省略した場合や `nil` を指定した場合は 80 です。
 - **SEE** [m:Net::HTTP#get]
 
 ### def Net::HTTP.get_print(uri) -> ()
-### def Net::HTTP.get_print(host, path, port = 80) -> ()
+### def Net::HTTP.get_print(host, path, port = nil) -> ()
 
 指定した対象から HTTP でエンティティボディを取得し、
 [m:$stdout] に出力します。
@@ -113,7 +113,7 @@ Net::HTTP.start('www.example.org', use_ssl: true, read_timeout: 10) {|http|
 - **param** `uri` -- データの取得対象を [c:URI] で指定します。
 - **param** `host` -- 接続先のホストを文字列で指定します。
 - **param** `path` -- データの存在するパスを文字列で指定します。
-- **param** `port` -- 接続するポートを整数で指定します。
+- **param** `port` -- 接続するポートを整数で指定します。省略した場合や `nil` を指定した場合は 80 です。
 - **SEE** [m:Net::HTTP.get]
 
 ### 例
@@ -197,9 +197,9 @@ POST します。
 #%# このメソッドは obsolete です。
 
 #%since 3.4
-### def Net::HTTP.Proxy(address = :ENV, port = 80, user = nil, pass = nil, use_ssl = nil) -> Class
+### def Net::HTTP.Proxy(address = :ENV, port = nil, user = nil, pass = nil, use_ssl = nil) -> Class
 #%else
-### def Net::HTTP.Proxy(address = :ENV, port = 80, user = nil, pass = nil) -> Class
+### def Net::HTTP.Proxy(address = :ENV, port = nil, user = nil, pass = nil) -> Class
 #%end
 
 Proxy 経由で http サーバに接続するためのクラスを作成し返します。
@@ -226,7 +226,7 @@ proxy_class.start('www.example.org') {|h|
 ```
 
 - **param** `address` -- プロクシのホスト名を文字列で与えます。省略した場合や `:ENV` を指定した場合は、環境変数 `http_proxy` からプロクシの設定を取り出し利用します。
-- **param** `port` -- プロクシのポート番号を与えます。
+- **param** `port` -- プロクシのポート番号を与えます。省略した場合や `nil` を指定した場合は 80 です。`address` が `:ENV` の場合は無視されます。
 - **param** `user` -- プロクシの認証のユーザ名を与えます。省略した場合には認証はなされません。
 - **param** `pass` -- プロクシの認証のパスワードを与えます。
 #%since 3.4
