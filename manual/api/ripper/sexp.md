@@ -6,7 +6,7 @@ Ruby プログラムを S 式として扱うためのライブラリです。
 
 # reopen Ripper
 
-### def Ripper.sexp(src, filename = '-', lineno = 1) -> object
+### def Ripper.sexp(src, filename = '-', lineno = 1, raise_errors: false) -> object
 
 Ruby プログラム str を解析して S 式のツリーにして返します。
 
@@ -15,6 +15,10 @@ Ruby プログラム str を解析して S 式のツリーにして返します�
 - **param** `filename` -- src のファイル名を文字列で指定します。省略すると "-" になります。
 
 - **param** `lineno` -- src の開始行番号を指定します。省略すると 1 になります。
+
+- **param** `raise_errors` -- 真を指定すると、`src` に文法エラーがある場合に [c:SyntaxError] を発生させます。省略すると false になり、文法エラーがある場合は nil を返します。
+
+- **raise** `SyntaxError` -- `raise_errors` が真で、`src` に文法エラーがある場合に発生します。
 
 実行結果は、括弧の代わりに配列の要素として S 式のツリーを表現しています。
 
@@ -54,7 +58,7 @@ pp Ripper.sexp("def m(a) nil end")
 
 - **SEE** [m:Ripper.sexp_raw]
 
-### def Ripper.sexp_raw(src, filename = '-', lineno = 1) -> object
+### def Ripper.sexp_raw(src, filename = '-', lineno = 1, raise_errors: false) -> object
 
 Ruby プログラム str を解析して S 式のツリーにして返します。
 
@@ -63,6 +67,10 @@ Ruby プログラム str を解析して S 式のツリーにして返します�
 - **param** `filename` -- src のファイル名を文字列で指定します。省略すると "-" になります。
 
 - **param** `lineno` -- src の開始行番号を指定します。省略すると 1 になります。
+
+- **param** `raise_errors` -- 真を指定すると、`src` に文法エラーがある場合に [c:SyntaxError] を発生させます。省略すると false になり、文法エラーがある場合は nil を返します。
+
+- **raise** `SyntaxError` -- `raise_errors` が真で、`src` に文法エラーがある場合に発生します。
 
 実行結果は、括弧の代わりに配列の要素として S 式のツリーを表現しています。
 
