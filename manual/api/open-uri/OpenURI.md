@@ -8,11 +8,11 @@ http/ftp に簡単にアクセスするためのモジュールです。
 ## Singleton Methods
 
 ### def OpenURI.open_uri(name, mode = 'r', perm = nil, options = {})                  -> StringIO
-### def OpenURI.open_uri(name, mode = 'r', perm = nil, options = {}){|sio| ... }     -> nil
+### def OpenURI.open_uri(name, mode = 'r', perm = nil, options = {}){|sio| ... }     -> object
 
 URI である文字列 name のリソースを取得して [c:StringIO] オブジェクトとして返します。
 
-ブロックを与えた場合は [c:StringIO] オブジェクトを引数としてブロックを評価します。ブロックの終了時に StringIO は close されます。nil を返します。
+ブロックを与えた場合は [c:StringIO] オブジェクトを引数としてブロックを評価します。ブロックの終了時に StringIO は close されます。ブロックの値を返します。
 
 ```ruby
 require 'open-uri'
