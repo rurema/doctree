@@ -7,7 +7,7 @@ JSON (JavaScript Object Notation) を扱うためのモジュールです。
 
 ## Singleton Methods
 
-### def JSON.[](object, options) -> object
+### def JSON.[](object, options = {}) -> object
 
 文字列のように扱えるデータを受け取った場合は Ruby のオブジェクトに変換して返します。
 そうでない場合は JSON に変換して返します。
@@ -291,8 +291,8 @@ end
 - **SEE** [c:Marshal], [m:Marshal?.dump]
 
 #%until 4.1
-### module_function def fast_generate(object) -> String
-### module_function def fast_unparse(object) -> String
+### module_function def fast_generate(object, options = nil) -> String
+### module_function def fast_unparse(object, options = nil) -> String
 
 与えられたオブジェクトを一行の JSON 形式の文字列に変換して返します。
 
@@ -303,6 +303,9 @@ end
 fast_unparse は将来削除される予定です。
 
 - **param** `object` -- JSON 形式の文字列に変換するオブジェクトを指定します。
+
+- **param** `options` -- [c:JSON::State] または、`to_hash` や `to_h` メソッドでハッシュに変換可能なオブジェクトを指定できます。
+       ハッシュを使用する場合指定可能なオプションは [m:JSON?.generate] を参照してください。
 
 ```ruby title="例"
 require "json"

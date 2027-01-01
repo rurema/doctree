@@ -305,8 +305,8 @@ json = JSON.generate(a, s2)
 [json, s2.max_nesting, s2.check_circular?] # => ["[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[0]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]", 0, false]
 ```
 
-### def configure(options = {}) -> self
-### def merge(options = {})     -> self
+### def configure(options) -> self
+### def merge(options)     -> self
 
 与えられたハッシュで自身を設定します。
 
@@ -703,10 +703,20 @@ name という名前のメソッドを呼び出し、その戻り値を返しま
 このメソッドは非推奨です(json 2.16.0 から)。json 3.0.0 で削除されました。代わりの手段として [c:JSON::Coder] が挙げられています。
 #%end
 
+#%since 3.4
+### def generate(obj, io = nil) -> String | IO
+#%else
 ### def generate(obj) -> String
+#%end
 
 オブジェクト obj から有効な JSON 形式の文字列を生成し、その結果を返します。
 有効な JSON 形式の文字列を生成できない場合は、[c:JSON::GeneratorError] 例外が発生します。
+
+- **param** `obj` -- JSON 形式の文字列に変換するオブジェクトを指定します。
+
+#%since 3.4
+- **param** `io` -- [c:IO] や [c:StringIO] のようなオブジェクトを指定すると、生成した文字列を `io` に書き込み、`io` 自身を返します。省略した場合や nil の場合は、生成した文字列を返します。
+#%end
 
 #%since 4.0
 ### def as_json -> Proc | false
