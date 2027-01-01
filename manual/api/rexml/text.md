@@ -198,6 +198,9 @@ p t.value # => "< & foobar"
 
 このメソッドの返り値では raw モードや entity_filter は無視されます。
 
+#%since 4.1
+- **raise** `REXML::ParseException` -- 実体の参照が循環している場合に発生します。
+#%end
 - **SEE** [m:REXML::Text#raw], [m:REXML::Text#to_s]
 
 ```ruby
