@@ -144,7 +144,7 @@ puts template.result # => __ENCODING__ is Big5
 
 ## Class Methods
 
-#%since 3.2
+#%since 4.0
 ### def ERB.new(str, trim_mode: nil, eoutvar: '_erbout') -> ERB
 #%else
 ### def ERB.new(str, safe_level=NOT_GIVEN, trim_mode=NOT_GIVEN, eoutvar=NOT_GIVEN, trim_mode: nil, eoutvar: '_erbout') -> ERB
@@ -152,16 +152,16 @@ puts template.result # => __ENCODING__ is Big5
 eRubyスクリプト から ERB オブジェクトを生成して返します。
 
 - **param** `str` -- eRubyスクリプトを表す文字列
-#%until 3.2
+#%until 4.0
 - **param** `safe_level` -- eRubyスクリプトが実行されるときのセーフレベル
 #%end
 - **param** `trim_mode` -- 整形の挙動を変更するオプション
 
 - **param** `eoutvar` -- eRubyスクリプトの中で出力をためていく変数の名前を表す文字列。eRuby スクリプトの中でさらに ERB を使うときに変更します。通常は指定する必要はありません。
 
-#%until 3.2
+#%until 4.0
 Ruby 2.6 から位置引数での safe_level, trim_mode, eoutvar の指定は非推奨です。
-Ruby 3.2 で削除されました。
+Ruby 4.0 で削除されました。
 trim_mode と eoutvar の指定はキーワード引数に移行してください。
 #%end
 
@@ -385,11 +385,13 @@ erb.filename = filename
 p erb.filename # =>"example.rhtml"
 ```
 
-### def filename= -> String
+### def filename=(filename)
 
 エラーメッセージを表示する際のファイル名を設定します。
 
 filename を設定しておくことにより、エラーが発生した eRuby スクリプトの特定が容易になります。filename を設定していない場合は、エラー発生箇所は「 (ERB) 」という出力となります。
+
+- **param** `filename` -- ファイル名を文字列で指定します。
 
 ```ruby title="例"
 require 'erb'
