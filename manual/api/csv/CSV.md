@@ -439,8 +439,8 @@ end
 
 - **SEE** [m:CSV.new]
 
-### def CSV.foreach(path, options = Hash.new) -> Enumerator
-### def CSV.foreach(path, options = Hash.new){|row| ... } -> nil
+### def CSV.foreach(path, mode = "r", options = Hash.new) -> Enumerator
+### def CSV.foreach(path, mode = "r", options = Hash.new){|row| ... } -> nil
 
 このメソッドは CSV ファイルを読むための主要なインターフェイスです。
 各行が与えられたブロックに渡されます。
@@ -458,6 +458,8 @@ CSV.foreach("a.csv", encoding: "UTF-32BE:UTF-8"){|row| p row }
 #%else
 - **param** `path` -- CSV ファイルのパスを指定します。
 #%end
+
+- **param** `mode` -- ファイルを開くモードを [m:CSV.open] の `mode` と同じように指定します。読み込みのできるモードを指定してください。省略した場合は "r" です。
 
 - **param** `options` -- [m:CSV.new] のオプションと同じオプションを指定できます。
                :encoding というキーを使用すると入出力のエンコーディングを指定できます。
