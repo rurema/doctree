@@ -68,7 +68,7 @@ include:
 
 - **param** `offset` -- 連番の開始値を整数で指定します。省略した場合は 0 です。
 
-- **return** -- ブロックを与えられた場合は self を返します。 ブロックを与えられなかった場合は Enumerator を返します。ただし、`offset` に 0 以外を指定してブロックを与えた場合は、[m:Prime::PseudoPrimeGenerator#each] にブロックを渡したときの戻り値を返します。
+- **return** -- ブロックを与えられなかった場合は Enumerator を返します。ブロックを与えられた場合、`each_with_index` と、`offset` が 0 のときの `with_index` は self を返します。`offset` に 0 以外を指定した `with_index` は self を返しません。上界まで列挙し終えたときは、最後の連番の次の整数(ブロックを 1 度も評価しなかったときは nil)を返します。
 
 ```ruby title="例"
 require 'prime'
