@@ -84,7 +84,7 @@ pop.start(account, password) {
 
 - **param** `is_apop` -- 真の場合に Net::APOP を返します。
 
-### def Net::POP3.foreach(address, port = nil, account, password, isapop=false) {|mail| .... } -> ()
+### def Net::POP3.foreach(address, port = nil, account = nil, password = nil, isapop=false) {|mail| .... } -> ()
 
 POP セッションを開始し、サーバ上のすべてのメールを取りだし、個々のメールを引数としてブロックを呼びだします。
 
@@ -126,8 +126,8 @@ end
 - **raise** `Net::POPBadResponse` -- サーバからの応答がプロトコル上不正であった場合に発生します
 - **SEE** [m:Net::POP3.start], [m:Net::POP3#each_mail]
 
-### def Net::POP3.delete_all(address, port = nil, account, password, isapop=false) -> ()
-### def Net::POP3.delete_all(address, port = nil, account, password, isapop=false) {|mail| .... } -> ()
+### def Net::POP3.delete_all(address, port = nil, account = nil, password = nil, isapop=false) -> ()
+### def Net::POP3.delete_all(address, port = nil, account = nil, password = nil, isapop=false) {|mail| .... } -> ()
 
 POP セッションを開始し、サーバ上のメールを全て消去します。
 
@@ -156,7 +156,7 @@ end
 - **raise** `Net::POPBadResponse` -- サーバからの応答がプロトコル上不正であった場合に発生します
 - **SEE** [m:Net::POP3.start], [m:Net::POP3#delete_all]
 
-### def Net::POP3.auth_only(address, port = nil, account, password, isapop=false)
+### def Net::POP3.auth_only(address, port = nil, account = nil, password = nil, isapop=false)
 
 POP セッションを開き、認証だけを行って接続を切ります。
 
@@ -270,7 +270,7 @@ SSL を利用しないように設定します。
 
 - **SEE** [m:Net::POP3#enable_ssl], [m:Net::POP3#disable_ssl]
 
-### def enable_ssl(verify_or_params={}, certs=nil) -> ()
+### def enable_ssl(verify_or_params={}, certs=nil, port=nil) -> ()
 
 このインスタンスが SSL による通信を利用するように設定します。
 
@@ -289,8 +289,9 @@ verify_or_params がハッシュでない場合には、接続時に生成され
 
 というハッシュが渡されます。
 
-- **param** `verify_or_params` -- SSLの設定のハッシュ、もしくは SSL の設定の verify_mode
+- **param** `verify_or_params` -- SSLの設定のハッシュ、もしくは SSL の設定の verify_mode。ハッシュの場合は `:port` キーで接続先のポート番号も指定できます
 - **param** `certs` -- SSL の設定の ca_path
+- **param** `port` -- `verify_or_params` がハッシュでない場合の接続先のポート番号。`nil` の場合はポートを変更しません
 
 - **SEE** [m:Net::POP3.enable_ssl], [m:Net::POP3#disable_ssl], [m:Net::POP3#use_ssl?]
 
