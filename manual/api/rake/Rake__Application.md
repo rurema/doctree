@@ -98,9 +98,12 @@ p Rake::Task.task_defined?("a") # => true
 #%# @see [[m:Rake::Application::DEFAULT_RAKEFILES]]
 #%# :nodoc:
 
-### def init(app_name = 'rake')
+### def init(app_name = 'rake', argv = ARGV)
 
 コマンドラインオプションとアプリケーション名を初期化します。
+
+- **param** `app_name` -- アプリケーション名を文字列で指定します。
+- **param** `argv` -- コマンドライン引数の配列を指定します。オプションとタスク名として解釈します。
 
 ```ruby title="例"
 # Rakefile での記載例とする
@@ -219,7 +222,7 @@ end
 #%# @raise RuntimeError Rakefile が見つからなかった場合に発生します。
 #%# :nodoc:
 
-### def run
+### def run(argv = ARGV)
 
 Rake アプリケーションを実行します。
 
@@ -228,6 +231,8 @@ Rake アプリケーションを実行します。
 - コマンドラインオプションを初期化します。[m:Rake::Application#init]
 - タスクを定義します。[m:Rake::Application#load_rakefile]
 - コマンドラインで指定されたタスクを実行します。[m:Rake::Application#top_level]
+
+- **param** `argv` -- コマンドライン引数の配列を指定します。[m:Rake::Application#init] に渡します。
 
 #%# --- standard_exception_handling{ ... }
 #%#
